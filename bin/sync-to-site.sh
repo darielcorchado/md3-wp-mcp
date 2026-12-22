@@ -20,8 +20,13 @@ trap 'rm -rf "$TMP"' EXIT
 
 "${REPO_ROOT}/bin/build-zip.sh" --stage-only "$TMP"
 
-TARGET="${SITE_REPO}/wp-content/plugins/md3-wp-mcp/"
-rsync -a --delete "$TMP/md3-wp-mcp/" "$TARGET"
+TARGET="${SITE_REPO}/wp-content/plugins/md3-ai-mcp/"
+rsync -a --delete "$TMP/md3-ai-mcp/" "$TARGET"
 
-VERSION=$(grep -m1 "Version:" "${REPO_ROOT}/md3-wp-mcp.php" | sed 's/.*Version: *//' | tr -d '[:space:]')
-echo "Synced md3-wp-mcp ${VERSION} to ${TARGET}"
+VERSION=$(grep -m1 "Version:" "${REPO_ROOT}/md3-ai-mcp.php" | sed 's/.*Version: *//' | tr -d '[:space:]')
+echo "Synced md3-ai-mcp ${VERSION} to ${TARGET}"
+
+# The plugin was md3-wp-mcp before MD3-56. Two copies must never be active.
+if [ -d "${SITE_REPO}/wp-content/plugins/md3-wp-mcp" ]; then
+	echo "Remove wp-content/plugins/md3-wp-mcp/ through the site repo; never Delete it in wp-admin, uninstall.php drops the tables." >&2
+fi

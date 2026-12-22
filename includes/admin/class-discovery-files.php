@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 final class Discovery_Files {
 
 	const ACTION   = 'md3_mcp_download_discovery';
-	const ZIP_NAME = 'md3-wp-mcp-discovery-files.zip';
+	const ZIP_NAME = 'md3-ai-mcp-discovery-files.zip';
 
 	public static function register(): void {
 		add_action( 'admin_post_' . self::ACTION, [ self::class, 'handle' ] );
@@ -40,14 +40,14 @@ final class Discovery_Files {
 	 */
 	public static function handle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-wp-mcp' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-ai-mcp' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( self::ACTION );
 
 		$which    = isset( $_GET['file'] ) ? sanitize_key( wp_unslash( $_GET['file'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked above.
 		$download = self::download( $which );
 		if ( null === $download ) {
-			wp_die( esc_html__( 'Unknown file.', 'md3-wp-mcp' ), '', [ 'response' => 400 ] );
+			wp_die( esc_html__( 'Unknown file.', 'md3-ai-mcp' ), '', [ 'response' => 400 ] );
 		}
 
 		nocache_headers();

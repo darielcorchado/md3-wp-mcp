@@ -1,6 +1,8 @@
 # Troubleshooting: firewall and server blocks
 
-For site owners and developers whose AI client can't connect to MD3 WP MCP, or connects and then fails, because a firewall or the web server blocks requests before they reach WordPress.
+For site owners and developers whose AI client can't connect to MD3 AI MCP, or connects and then fails, because a firewall or the web server blocks requests before they reach WordPress.
+
+> The paths below use `md3-ai-mcp`. Up to version 0.3.1 the plugin was MD3 WP MCP and its paths used `md3-wp-mcp`: if you added exceptions for those, change them to `md3-ai-mcp`.
 
 These blocks are hard to spot:
 
@@ -27,12 +29,12 @@ The plugin answers these addresses on your domain:
 
 | Step | Request |
 |---|---|
-| First contact | `POST /wp-json/md3-wp-mcp/mcp` without a token, answered with 401 and a pointer to the discovery documents |
-| Discovery | `GET /.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp` and `GET /.well-known/oauth-authorization-server/md3-mcp` |
-| Registration | `POST /wp-json/md3-wp-mcp/v1/oauth/register` (only clients that register themselves; others send a metadata URL as their `client_id`) |
+| First contact | `POST /wp-json/md3-ai-mcp/mcp` without a token, answered with 401 and a pointer to the discovery documents |
+| Discovery | `GET /.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp` and `GET /.well-known/oauth-authorization-server/md3-mcp` |
+| Registration | `POST /wp-json/md3-ai-mcp/v1/oauth/register` (only clients that register themselves; others send a metadata URL as their `client_id`) |
 | Sign-in | `GET /md3-mcp/authorize?…` (opened in the user's browser) |
-| Token | `POST /wp-json/md3-wp-mcp/v1/oauth/token` (and `/revoke`) |
-| Tool calls | `POST /wp-json/md3-wp-mcp/mcp` |
+| Token | `POST /wp-json/md3-ai-mcp/v1/oauth/token` (and `/revoke`) |
+| Tool calls | `POST /wp-json/md3-ai-mcp/mcp` |
 | Upload page | `GET` and `POST /md3-mcp/upload/<token>` (opened in the user's browser; a `multipart/form-data` POST of up to 10 MB) |
 
 User agents each client sends:
@@ -50,7 +52,7 @@ The sign-in and upload pages are always opened by the user's own browser, so the
 
 Work from the outside in.
 
-- **The plugin's Log tab** (Settings → MD3 WP MCP → Log) records every tool call that reaches a tool. If a tool call isn't there, it either never reached WordPress or was refused before the tool ran (a bad or expired token, a token for the wrong user, the per-token rate limit). The access log or `curl` tells you which: a firewall block is a 403 that never reaches WordPress, while the plugin's refusals are 401, 403 or 429 with a JSON body. The log doesn't record discovery, registration or token requests either; for those, use the server logs or `curl`.
+- **The plugin's Log tab** (Settings → MD3 AI MCP → Log) records every tool call that reaches a tool. If a tool call isn't there, it either never reached WordPress or was refused before the tool ran (a bad or expired token, a token for the wrong user, the per-token rate limit). The access log or `curl` tells you which: a firewall block is a 403 that never reaches WordPress, while the plugin's refusals are 401, 403 or 429 with a JSON body. The log doesn't record discovery, registration or token requests either; for those, use the server logs or `curl`.
 - **The web server's access log** shows each client's user agent and the status it got.
 - **The firewall's log** names the rule that fired. Where it lives depends on the firewall and the host; see [Firewalls](#5-firewalls) and [Hosting providers](#hosting-providers).
 - **Reproduce with `curl`**, sending the client's user agent:
@@ -59,7 +61,7 @@ Work from the outside in.
   S=https://example.com   # your site
   curl -s -o /dev/null -w '%{http_code}\n' -A "python-httpx/0.28.1" \
     -X POST -H 'Content-Type: application/json' -d '{}' \
-    "$S/wp-json/md3-wp-mcp/mcp"
+    "$S/wp-json/md3-ai-mcp/mcp"
   ```
 
   **401** is correct: the request reached the plugin, which asks for a token. **403** means something blocked it. Look at the response body or the logs to see what.
@@ -86,7 +88,7 @@ The web server may send the files as `application/octet-stream`, or with caching
 
 When a firewall rule blocks a client, skip that one rule on the plugin's paths instead of turning the rule, or the firewall, off.
 
-- **Match exact paths, not prefixes.** A prefix such as `/wp-json/md3-wp-mcp` lets `..`, `//` or `%2F` tricks borrow the exception, for example `/wp-json/md3-wp-mcp/../../wp-login.php`.
+- **Match exact paths, not prefixes.** A prefix such as `/wp-json/md3-ai-mcp` lets `..`, `//` or `%2F` tricks borrow the exception, for example `/wp-json/md3-ai-mcp/../../wp-login.php`.
 - **Match the address the client sent**, not the one after the server rewrites it to `/index.php`. Otherwise the exception works for static files and silently stops working for everything WordPress serves.
 - **Skip only the rule that fired.** Every other rule should still run on these paths.
 - **The paths below assume WordPress at the domain root** and the default `wp-json` prefix. With a subfolder install or a custom REST prefix, take the paths from your own discovery documents.
@@ -94,10 +96,10 @@ When a firewall rule blocks a client, skip that one rule on the plugin's paths i
 
 The plugin's paths, as exact paths:
 
-- `/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp`
+- `/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp`
 - `/.well-known/oauth-authorization-server/md3-mcp`
-- `/wp-json/md3-wp-mcp/v1/oauth/register`, `/token` and `/revoke`
-- `/wp-json/md3-wp-mcp/mcp`
+- `/wp-json/md3-ai-mcp/v1/oauth/register`, `/token` and `/revoke`
+- `/wp-json/md3-ai-mcp/mcp`
 - `/md3-mcp/authorize` (browser; allow `localhost` and `127.0.0.1` in its query string)
 - `/md3-mcp/upload/<token>` (browser; a `multipart/form-data` POST of up to 10 MB)
 
@@ -105,12 +107,12 @@ Expected results. The 403 rows show that the exception didn't leak; they apply w
 
 | Request | Expected |
 |---|---|
-| `POST /wp-json/md3-wp-mcp/mcp`, user agent `python-httpx/0.28.1` | 401 |
+| `POST /wp-json/md3-ai-mcp/mcp`, user agent `python-httpx/0.28.1` | 401 |
 | Same, user agent `curl/8.5.0`, and with no user agent | 401 |
 | `GET` both `.well-known` documents, `python-httpx` | 200 |
-| `POST /wp-json/md3-wp-mcp/v1/oauth/token` and `/register`, `python-httpx`, invalid body | 400 |
-| `GET /wp-json/md3-wp-mcp/../../wp-login.php` (with `--path-as-is`), `python-httpx` | 403 |
-| `POST //wp-json/md3-wp-mcp/mcp` (double slash), `python-httpx` | 403 |
+| `POST /wp-json/md3-ai-mcp/v1/oauth/token` and `/register`, `python-httpx`, invalid body | 400 |
+| `GET /wp-json/md3-ai-mcp/../../wp-login.php` (with `--path-as-is`), `python-httpx` | 403 |
+| `POST //wp-json/md3-ai-mcp/mcp` (double slash), `python-httpx` | 403 |
 | `GET /wp-json/wp/v2/posts`, `python-httpx` | 403 |
 | `GET /`, `python-httpx` | 403 |
 | `GET /md3-mcp/authorize?…redirect_uri=http://localhost:…` | 400 |
@@ -123,15 +125,15 @@ S=https://example.com   # your site
 UA="python-httpx/0.28.1"
 http_status() { curl -s -o /dev/null -w '%{http_code}\n' "$@"; }
 
-http_status -A "$UA" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-wp-mcp/mcp"     # 401
-http_status -A "curl/8.5.0" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-wp-mcp/mcp" # 401
-http_status -A "" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-wp-mcp/mcp"         # 401
-http_status -A "$UA" "$S/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp"                    # 200
+http_status -A "$UA" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-ai-mcp/mcp"     # 401
+http_status -A "curl/8.5.0" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-ai-mcp/mcp" # 401
+http_status -A "" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-ai-mcp/mcp"         # 401
+http_status -A "$UA" "$S/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp"                    # 200
 http_status -A "$UA" "$S/.well-known/oauth-authorization-server/md3-mcp"                                 # 200
-http_status -A "$UA" -X POST -d 'grant_type=x' "$S/wp-json/md3-wp-mcp/v1/oauth/token"                    # 400
-http_status -A "$UA" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-wp-mcp/v1/oauth/register" # 400
-http_status -A "$UA" --path-as-is "$S/wp-json/md3-wp-mcp/../../wp-login.php"                             # 403
-http_status -A "$UA" --path-as-is -X POST -d '{}' "$S//wp-json/md3-wp-mcp/mcp"                           # 403
+http_status -A "$UA" -X POST -d 'grant_type=x' "$S/wp-json/md3-ai-mcp/v1/oauth/token"                    # 400
+http_status -A "$UA" -X POST -H 'Content-Type: application/json' -d '{}' "$S/wp-json/md3-ai-mcp/v1/oauth/register" # 400
+http_status -A "$UA" --path-as-is "$S/wp-json/md3-ai-mcp/../../wp-login.php"                             # 403
+http_status -A "$UA" --path-as-is -X POST -d '{}' "$S//wp-json/md3-ai-mcp/mcp"                           # 403
 http_status -A "$UA" "$S/wp-json/wp/v2/posts"                                                            # 403
 http_status -A "$UA" "$S/"                                                                               # 403
 http_status "$S/md3-mcp/authorize?response_type=code&client_id=x&redirect_uri=http%3A%2F%2Flocalhost%3A33418%2Fcallback" # 400
@@ -145,7 +147,7 @@ http_status "$S/?redirect_uri=http%3A%2F%2Flocalhost%3A33418%2Fcallback"        
 - **`localhost` in the sign-in address isn't SSRF.** Rules that block `localhost` in query strings guard against SSRF (making the server fetch an internal address). The sign-in page never fetches the redirect address; it only sends the user's browser there after consent. It does fetch one URL from its query string: a `client_id` that is a client metadata document. That fetch has its own guards: HTTPS only, `wp_safe_remote_get()` (which refuses hosts that resolve to private addresses), no redirects, a size limit and the per-IP sign-in rate limit.
 - **A `localhost` redirect only reaches the user's own machine.** The plugin accepts one only for a client that registered a loopback address (any port, per RFC 8252), and every sign-in needs PKCE `S256`. With Automatic registration on, anyone can register such a client, but the authorization code still goes to the computer of the person who signed in, and is useless without the PKCE verifier.
 - **The plugin protects every one of these paths itself.** That means OAuth 2.1 with PKCE, tokens that work only on the MCP endpoint, and per-IP and per-token rate limits. The MCP user is an Editor, never an administrator.
-- **The `rest_route=` leftover.** WordPress routes REST requests by the `rest_route` query parameter even on a pretty path. So with a Python user agent, `/wp-json/md3-wp-mcp/mcp?rest_route=/wp/v2/types` matches a path exception and is answered by another REST route (HTTP 200). That's acceptable: the request gets exactly what it would get with any other user agent, and every route keeps its own authentication. The exception only skips a user-agent check.
+- **The `rest_route=` leftover.** WordPress routes REST requests by the `rest_route` query parameter even on a pretty path. So with a Python user agent, `/wp-json/md3-ai-mcp/mcp?rest_route=/wp/v2/types` matches a path exception and is answered by another REST route (HTTP 200). That's acceptable: the request gets exactly what it would get with any other user agent, and every route keeps its own authentication. The exception only skips a user-agent check.
 
 ## 5. Firewalls
 
@@ -163,7 +165,7 @@ Allow the paths in [section 3](#3-writing-firewall-exceptions), and expect these
 - **Wordfence.** Its blocks show in Wordfence's live traffic and blocking log, with the rule that fired.
   - For a firewall rule hit, use Wordfence's allowlisting for that rule and path rather than turning the rule off.
   - Check that its rate limiting doesn't throttle the token and MCP requests.
-- **ModSecurity / OWASP CRS.** Find the rule ID in the audit log (missing or empty user agents usually show as CRS rules 920320 or 920330), then add an exclusion scoped to these exact paths with `ctl:ruleRemoveById`, matching `REQUEST_FILENAME` with `@streq` (for example `@streq /wp-json/md3-wp-mcp/mcp`). `REQUEST_URI` includes the query string, so an exact match on it misses and a prefix match brings back the prefix problem from section 3. Don't switch the engine off.
+- **ModSecurity / OWASP CRS.** Find the rule ID in the audit log (missing or empty user agents usually show as CRS rules 920320 or 920330), then add an exclusion scoped to these exact paths with `ctl:ruleRemoveById`, matching `REQUEST_FILENAME` with `@streq` (for example `@streq /wp-json/md3-ai-mcp/mcp`). `REQUEST_URI` includes the query string, so an exact match on it misses and a prefix match brings back the prefix problem from section 3. Don't switch the engine off.
 - **Sucuri.** Allowlist the paths in the firewall's access control settings, and check its blocked-request log for the rule that fired.
 
 After any change, run the commands in section 3.
@@ -192,7 +194,7 @@ GridPane's Nginx configuration and its 7G firewall can block AI clients in three
 - **7G log:** `/var/www/<site>/logs/7g.log`. A blocked request looks like this:
 
   ```
-  [":bad_bot_5:"] … "POST /wp-json/md3-wp-mcp/mcp" 403 "python-httpx/0.28.1"
+  [":bad_bot_5:"] … "POST /wp-json/md3-ai-mcp/mcp" 403 "python-httpx/0.28.1"
   ```
 
   The name in brackets is the rule that fired (`bad_bot_5`, `bad_querystring_10`, …). That tells you which exception you need.
@@ -236,7 +238,7 @@ returns 403. With the fix it returns 400: the plugin itself answers and refuses 
 
 #### The exceptions file
 
-Put the exceptions in a file in the site's Nginx folder whose name ends in `-context.conf`, such as `/var/www/<site>/nginx/whitelist-md3-wp-mcp-7g-context.conf`. Then test and reload:
+Put the exceptions in a file in the site's Nginx folder whose name ends in `-context.conf`, such as `/var/www/<site>/nginx/whitelist-md3-ai-mcp-7g-context.conf`. Then test and reload:
 
 ```bash
 sudo nginx -t && sudo gp ngx reload
@@ -247,14 +249,14 @@ sudo nginx -t && sudo gp ngx reload
 Use this file as an example: start from it, and adapt it to what your 7G log shows. Keep the two `.well-known` paths in block 1 even with the static discovery files, because static files go through 7G too.
 
 ```nginx
-# MD3 WP MCP: 7G exceptions, exact paths only.
+# MD3 AI MCP: 7G exceptions, exact paths only.
 #
 # 1. Claude's servers send "python-httpx/x.y" for discovery, registration and
 #    the token request, which trips bad-bot rule 5. Skip only rule 5, only on
 #    the plugin's OAuth and MCP paths. The plugin's OAuth, PKCE and rate limits
 #    still apply.
 set $exclusion_rule_match "";
-if ( $request_uri ~ ^/(wp-json/md3-wp-mcp/(mcp|v1/oauth/(register|token|revoke))|\.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp|\.well-known/oauth-authorization-server/md3-mcp)/?(\?|$) ) {
+if ( $request_uri ~ ^/(wp-json/md3-ai-mcp/(mcp|v1/oauth/(register|token|revoke))|\.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp|\.well-known/oauth-authorization-server/md3-mcp)/?(\?|$) ) {
     set $exclusion_rule_match 5;
 }
 if ( $bad_bot_7g = $exclusion_rule_match ) {

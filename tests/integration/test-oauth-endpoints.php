@@ -62,9 +62,9 @@ class Test_Oauth_Endpoints extends Test_Case {
 		$this->assertTrue( $m['client_id_metadata_document_supported'] );
 
 		$this->assertSame( OAuth::authorize_url(), $m['authorization_endpoint'] );
-		$this->assertSame( rest_url( 'md3-wp-mcp/v1/oauth/token' ), $m['token_endpoint'] );
-		$this->assertSame( rest_url( 'md3-wp-mcp/v1/oauth/register' ), $m['registration_endpoint'] );
-		$this->assertSame( rest_url( 'md3-wp-mcp/v1/oauth/revoke' ), $m['revocation_endpoint'] );
+		$this->assertSame( rest_url( 'md3-ai-mcp/v1/oauth/token' ), $m['token_endpoint'] );
+		$this->assertSame( rest_url( 'md3-ai-mcp/v1/oauth/register' ), $m['registration_endpoint'] );
+		$this->assertSame( rest_url( 'md3-ai-mcp/v1/oauth/revoke' ), $m['revocation_endpoint'] );
 		$this->assertSame( [ 'code' ], $m['response_types_supported'] );
 		$this->assertSame( [ 'authorization_code', 'refresh_token' ], $m['grant_types_supported'] );
 		$this->assertSame( [ 'content:read', 'content:write', 'content:publish', 'content:delete' ], $m['scopes_supported'] );
@@ -77,7 +77,7 @@ class Test_Oauth_Endpoints extends Test_Case {
 				'authorization_servers'    => [ OAuth::issuer() ],
 				'scopes_supported'         => [ 'content:read', 'content:write', 'content:publish', 'content:delete' ],
 				'bearer_methods_supported' => [ 'header' ],
-				'resource_name'            => 'MD3 WP MCP',
+				'resource_name'            => 'MD3 AI MCP',
 			],
 			Discovery::protected_resource_metadata()
 		);
@@ -85,7 +85,7 @@ class Test_Oauth_Endpoints extends Test_Case {
 
 	public function test_static_files_mirror_the_discovery_documents() {
 		$this->set_permalink_structure( '/%postname%/' );
-		$resource = '.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp';
+		$resource = '.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp';
 		$server   = '.well-known/oauth-authorization-server/md3-mcp';
 
 		$files = Discovery::static_files();
@@ -116,10 +116,10 @@ class Test_Oauth_Endpoints extends Test_Case {
 
 		$urls = Discovery::static_file_urls();
 		$this->assertSame(
-			[ 'blog/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp', 'blog/.well-known/oauth-authorization-server/md3-mcp' ],
+			[ 'blog/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp', 'blog/.well-known/oauth-authorization-server/md3-mcp' ],
 			array_keys( $urls )
 		);
-		$this->assertSame( Discovery::protected_resource_url(), $urls['blog/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp'] );
+		$this->assertSame( Discovery::protected_resource_url(), $urls['blog/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp'] );
 		$this->assertSame( home_url( '/.well-known/oauth-authorization-server/md3-mcp' ), $urls['blog/.well-known/oauth-authorization-server/md3-mcp'] );
 		$this->assertSame( array_keys( $urls ), array_keys( Discovery::static_files() ) );
 	}
@@ -181,10 +181,10 @@ class Test_Oauth_Endpoints extends Test_Case {
 
 		$routes = rest_get_server()->get_routes();
 		foreach ( [ 'register', 'token', 'revoke' ] as $route ) {
-			$this->assertArrayHasKey( '/md3-wp-mcp/v1/oauth/' . $route, $routes );
-			$this->assertTrue( OAuth::is_oauth_route( '/md3-wp-mcp/v1/oauth/' . $route ) );
+			$this->assertArrayHasKey( '/md3-ai-mcp/v1/oauth/' . $route, $routes );
+			$this->assertTrue( OAuth::is_oauth_route( '/md3-ai-mcp/v1/oauth/' . $route ) );
 		}
-		$this->assertFalse( OAuth::is_oauth_route( '/md3-wp-mcp/mcp' ) );
+		$this->assertFalse( OAuth::is_oauth_route( '/md3-ai-mcp/mcp' ) );
 		$this->assertFalse( OAuth::is_oauth_route( '/wp/v2/posts' ) );
 
 		// Runs after core's rest_send_cors_headers (10), which reflects the Origin with credentials.
@@ -284,7 +284,7 @@ class Test_Oauth_Endpoints extends Test_Case {
 			$this->assertSame( 'invalid_client_metadata', $response->get_data()['error'] );
 		}
 
-		$request = new WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/register' );
+		$request = new WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/register' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( '"just a string"' );
 		$response = rest_get_server()->dispatch( $request );
@@ -612,7 +612,7 @@ class Test_Oauth_Endpoints extends Test_Case {
 		$result = Authorize::handle( 'GET', $this->query( $client ), [] );
 		$this->assertWPError( $result );
 		$this->assertSame( 503, $result->get_error_data()['status'] );
-		$this->assertStringContainsString( 'Settings &gt; MD3 WP MCP', $result->get_error_message() );
+		$this->assertStringContainsString( 'Settings &gt; MD3 AI MCP', $result->get_error_message() );
 	}
 
 	public function test_authorize_get_refuses_other_users_naming_the_mcp_user() {
@@ -826,7 +826,7 @@ class Test_Oauth_Endpoints extends Test_Case {
 		if ( ! $this->pin_ip ) {
 			$_SERVER['REMOTE_ADDR'] = '2001:db8::' . dechex( ++$this->ip_counter );
 		}
-		$request = new WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/register' );
+		$request = new WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/register' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( wp_json_encode( $body ) );
 		return rest_get_server()->dispatch( $request );
@@ -880,14 +880,14 @@ class Test_Oauth_Endpoints extends Test_Case {
 	 * @param array<string,string> $params Form parameters.
 	 */
 	private function token( array $params ): WP_REST_Response {
-		return $this->form_post( '/md3-wp-mcp/v1/oauth/token', $params );
+		return $this->form_post( '/md3-ai-mcp/v1/oauth/token', $params );
 	}
 
 	/**
 	 * @param array<string,string> $params Form parameters.
 	 */
 	private function revoke( array $params ): WP_REST_Response {
-		return $this->form_post( '/md3-wp-mcp/v1/oauth/revoke', $params );
+		return $this->form_post( '/md3-ai-mcp/v1/oauth/revoke', $params );
 	}
 
 	/**

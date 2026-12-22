@@ -143,7 +143,7 @@ class Test_Update_Media extends Test_Case {
 		global $wpdb;
 		$this->writer();
 		$img = $this->image();
-		$this->assertNotNull( wp_get_ability( 'md3-wp-mcp/update-media' ) );
+		$this->assertNotNull( wp_get_ability( 'md3-ai-mcp/update-media' ) );
 
 		$this->run_ability( 'update-media', [ 'id' => $img, 'alt' => 'x' ] );
 		$row = $wpdb->get_row( 'SELECT result, object_id FROM ' . Schema::table( 'log' ) . " WHERE tool = 'update-media' ORDER BY id DESC LIMIT 1" );

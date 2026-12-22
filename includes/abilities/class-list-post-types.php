@@ -12,11 +12,11 @@ final class List_Post_Types extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'List post types', 'md3-wp-mcp' );
+		return __( 'List post types', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Lists the content types this site lets you work with, with the taxonomies and features each supports.', 'md3-wp-mcp' );
+		return __( 'Lists the content types this site lets you work with, with the taxonomies and features each supports.', 'md3-ai-mcp' );
 	}
 
 	public function input_schema(): array {

@@ -1,4 +1,4 @@
-# MD3 WP MCP: design
+# MD3 AI MCP: design
 
 - **Ticket:** MD3-30
 - **Repository:** `md3-wp-mcp`, a standalone repo set up like `md3-google-reviews`. Local folder: `PROJECTS/Wordpress Custom Plugins/md3-wp-mcp`.
@@ -10,7 +10,7 @@
 
 AI clients (Claude, ChatGPT, Gemini and Muse) get a way to create, edit, publish and manage **content** on md3digitalsolutions.com through the Model Context Protocol (MCP). They can never touch the site's code or configuration.
 
-The plugin is called **MD3 WP MCP**. It is developed in its own Git repository, `md3-wp-mcp`, the same way as `md3-google-reviews`. Each site gets a built release copy at `wp-content/plugins/md3-wp-mcp/`. The plugin is built on two pieces:
+The plugin is called **MD3 AI MCP** (slug `md3-ai-mcp`; it was MD3 WP MCP until MD3-56). It is developed in its own Git repository, `md3-wp-mcp`, the same way as `md3-google-reviews`. Each site gets a built release copy at `wp-content/plugins/md3-ai-mcp/`. The plugin is built on two pieces:
 
 - the official [WordPress MCP adapter](https://github.com/WordPress/mcp-adapter) (`wordpress/mcp-adapter`);
 - the WordPress Abilities API.
@@ -62,19 +62,19 @@ The MCP tools cannot change the plugin's own settings either.
 
 ```
 AI client (Claude / ChatGPT / Gemini / Muse)
-   │ 1. POST /wp-json/md3-wp-mcp/mcp            → 401 + WWW-Authenticate (resource_metadata=…)
-   │ 2. GET  /.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp
+   │ 1. POST /wp-json/md3-ai-mcp/mcp            → 401 + WWW-Authenticate (resource_metadata=…)
+   │ 2. GET  /.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp
    │ 3. GET  /.well-known/oauth-authorization-server/md3-mcp
    │ 4. register (DCR) or use its metadata URL (CIMD)
    │ 5. browser → /md3-mcp/authorize → WordPress login → consent screen
-   │ 6. POST /wp-json/md3-wp-mcp/v1/oauth/token  (code + PKCE verifier)
-   │ 7. POST /wp-json/md3-wp-mcp/mcp  Authorization: Bearer <access token>
+   │ 6. POST /wp-json/md3-ai-mcp/v1/oauth/token  (code + PKCE verifier)
+   │ 7. POST /wp-json/md3-ai-mcp/mcp  Authorization: Bearer <access token>
    ▼
 WordPress
- ├─ MD3 WP MCP
+ ├─ MD3 AI MCP
  │   ├─ OAuth server (league/oauth2-server): discovery, registration, authorize, token, revoke
  │   ├─ Bearer check: sets the WordPress user, only on the MCP route
- │   ├─ MCP server "md3-wp-mcp" (official adapter, HTTP transport)
+ │   ├─ MCP server "md3-ai-mcp" (official adapter, HTTP transport)
  │   ├─ Abilities = the tools (content only)
  │   ├─ Settings: post types, security, connections, log
  │   └─ Audit log
@@ -84,8 +84,8 @@ WordPress
 ### 3.1 Plugin layout
 
 ```
-md3-wp-mcp/                     (repository root = plugin root)
-├── md3-wp-mcp.php              Plugin header, constants, requirement checks, bootstrap
+md3-wp-mcp/                     (repository root = plugin root, installed as md3-ai-mcp/)
+├── md3-ai-mcp.php              Plugin header, constants, requirement checks, bootstrap
 ├── composer.json / composer.lock
 ├── vendor/                     Not committed; built into the release zip (see 3.2)
 ├── bin/build-zip.sh            Release zip (rsync with .distignore + composer install --no-dev)
@@ -100,7 +100,7 @@ md3-wp-mcp/                     (repository root = plugin root)
 │   ├── class-plugin.php        Wiring: hooks, activation and schema
 │   ├── class-settings.php      Options access with defaults (post types, security flags)
 │   ├── admin/
-│   │   ├── class-settings-page.php     Settings > MD3 WP MCP (tabs)
+│   │   ├── class-settings-page.php     Settings > MD3 AI MCP (tabs)
 │   │   ├── class-connections-page.php
 │   │   └── class-log-page.php
 │   ├── mcp/
@@ -120,11 +120,11 @@ md3-wp-mcp/                     (repository root = plugin root)
 │   ├── class-content-sanitizer.php     kses and block checks used by every write
 │   ├── class-rate-limiter.php
 │   └── class-audit-log.php
-├── languages/                  md3-wp-mcp.pot, es_ES
+├── languages/                  md3-ai-mcp.pot, es_ES
 └── tests/
 ```
 
-The code is namespaced (`MD3\WPMCP`) and follows the WordPress coding standards. The plugin header follows `md3-ai-connector`. Text domain: `md3-wp-mcp`.
+The code is namespaced (`MD3\WPMCP`) and follows the WordPress coding standards. The plugin header follows `md3-ai-connector`. Text domain: `md3-ai-mcp`.
 
 ### 3.2 Dependencies
 
@@ -137,8 +137,8 @@ The code is namespaced (`MD3\WPMCP`) and follows the WordPress coding standards.
 
 **Packaging.** The plugin repo doesn't commit `vendor/`.
 
-- `bin/build-zip.sh` stages the files allowed by `.distignore`, runs `composer install --no-dev --optimize-autoloader` in the staged copy, and zips it as `md3-wp-mcp-<version>.zip`.
-- `bin/sync-to-site.sh <site-repo>` puts the same staged build into `<site-repo>/wp-content/plugins/md3-wp-mcp/`.
+- `bin/build-zip.sh` stages the files allowed by `.distignore`, runs `composer install --no-dev --optimize-autoloader` in the staged copy, and zips it as `md3-ai-mcp-<version>.zip`.
+- `bin/sync-to-site.sh <site-repo>` puts the same staged build into `<site-repo>/wp-content/plugins/md3-ai-mcp/`.
 - In the site repo that copy, with its `vendor/`, is committed. The site's deploy workflow just rsyncs `wp-content/plugins` and has no build step.
 
 This is how `md3-google-reviews` reaches the Elite Dental Touch site.
@@ -146,8 +146,8 @@ This is how `md3-google-reviews` reaches the Elite Dental Touch site.
 ### 3.3 The MCP server
 
 - It is created on `mcp_adapter_init` with `$adapter->create_server()`:
-  - server ID `md3-wp-mcp`;
-  - endpoint **`/wp-json/md3-wp-mcp/mcp`**;
+  - server ID `md3-ai-mcp`;
+  - endpoint **`/wp-json/md3-ai-mcp/mcp`**;
   - transport `HttpTransport`;
   - the tool list from section 5.
 - Every tool is listed directly, not hidden behind the adapter's discover-and-execute wrapper tools. Each tool's name, description and input schema reach the AI as is, and each one can carry its own scope.
@@ -176,12 +176,12 @@ The official adapter has no sign-in of its own; it relies on WordPress authentic
 
 | Purpose | URL | Standard |
 |---|---|---|
-| Protected resource metadata | `/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp`, plus the `/.well-known/oauth-protected-resource` append form pointing to the same document | RFC 9728 |
+| Protected resource metadata | `/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp`, plus the `/.well-known/oauth-protected-resource` append form pointing to the same document | RFC 9728 |
 | Authorization server metadata | `/.well-known/oauth-authorization-server/md3-mcp` and `/.well-known/openid-configuration/md3-mcp` | RFC 8414 |
-| Registration | `POST /wp-json/md3-wp-mcp/v1/oauth/register` | RFC 7591 |
+| Registration | `POST /wp-json/md3-ai-mcp/v1/oauth/register` | RFC 7591 |
 | Authorize | `GET /md3-mcp/authorize` (rewrite rule) | OAuth 2.1 |
-| Token | `POST /wp-json/md3-wp-mcp/v1/oauth/token` | OAuth 2.1 |
-| Revoke | `POST /wp-json/md3-wp-mcp/v1/oauth/revoke` | RFC 7009 |
+| Token | `POST /wp-json/md3-ai-mcp/v1/oauth/token` | OAuth 2.1 |
+| Revoke | `POST /wp-json/md3-ai-mcp/v1/oauth/revoke` | RFC 7009 |
 
 Design notes:
 
@@ -285,7 +285,7 @@ If a client asks for no scope, it gets `content:read content:write`. On the cons
    - It records the token's scopes and client for this request only.
 2. **`rest_authentication_errors` (priority 5).** A bearer token that was sent but is invalid becomes a 401. Another authentication method can't turn it into a success.
 3. **`rest_request_before_callbacks`.**
-   - This is the authoritative route check. An identity from our token is accepted **only** on `/md3-wp-mcp/mcp`, and is refused on `/wp/v2/*` and every other route.
+   - This is the authoritative route check. An identity from our token is accepted **only** on `/md3-ai-mcp/mcp`, and is refused on `/wp/v2/*` and every other route.
    - A request to the MCP route with no credentials gets a 401 with `WWW-Authenticate: Bearer resource_metadata="…"`.
 4. **The transport permission check** (3.3), then **each ability's own permission check** (section 5).
 
@@ -297,7 +297,7 @@ If a client asks for no scope, it gets `content:read content:write`. On the cons
 
 ## 5. Tools (abilities)
 
-The ability category is `md3-wp-mcp`, and every ability is named `md3-wp-mcp/<tool>`.
+The ability category is `md3-ai-mcp`, and every ability is named `md3-ai-mcp/<tool>`.
 
 Each tool has:
 
@@ -365,7 +365,7 @@ The rules:
 
 ## 6. Admin screens
 
-There is one page, **Settings > MD3 WP MCP**, with these tabs. It needs `manage_options`, except where noted.
+There is one page, **Settings > MD3 AI MCP**, with these tabs. It needs `manage_options`, except where noted.
 
 1. **Content**
    - Checkboxes for every public post type from `get_post_types(['public' => true])`, except `attachment`. Posts and pages are on by default.
@@ -406,7 +406,7 @@ There is one page, **Settings > MD3 WP MCP**, with these tabs. It needs `manage_
 ## 8. Coexisting with the rest of the site
 
 - **Novamira:** both plugins bundle the adapter, and Jetpack Autoloader loads the newest copy. We don't touch the default server. Our issuer path keeps the OAuth discovery URLs separate.
-  - Novamira gives administrators full code access over MCP, so the ticket's "no code changes" promise only holds if **Novamira is deactivated on live** once MD3 WP MCP is working.
+  - Novamira gives administrators full code access over MCP, so the ticket's "no code changes" promise only holds if **Novamira is deactivated on live** once MD3 AI MCP is working.
   - That decision belongs to the user and is outside this plugin.
 - **GridPane / Nginx:**
   - Check that `Authorization` reaches PHP, and that `/.well-known/oauth-*`, `/md3-mcp/authorize`, `/md3-mcp/upload/*` and `/wp-json/*` aren't cached by the Nginx page cache, redirected or challenged. Let's Encrypt only uses `/.well-known/acme-challenge/`.
@@ -419,7 +419,7 @@ There is one page, **Settings > MD3 WP MCP**, with these tabs. It needs `manage_
 
 ## 9. Connecting each client
 
-The MCP URL is `https://md3digitalsolutions.com/wp-json/md3-wp-mcp/mcp`.
+The MCP URL is `https://md3digitalsolutions.com/wp-json/md3-ai-mcp/mcp`.
 
 | Client | How |
 |---|---|
@@ -459,14 +459,14 @@ These screens change often. The exact steps are checked against each client duri
 3. Tag a version in the plugin repo and build the zip. Run `bin/sync-to-site.sh` into `md3digitalsolutions` on `feat/MD3-30-md3-wp-mcp`, then commit the copy there.
 4. Deploy to staging through the `stage` branch. Create the "MD3 MCP" Editor user there, pick it as the MCP user, and run the server checks (section 8) and the end-to-end tests.
 5. Create the "MD3 MCP" Editor user on live, merge to `master`, activate the plugin, choose the MCP user and the author for new content, and connect Claude first.
-6. Once MD3 WP MCP is verified on live, deactivate Novamira there (decision 2).
+6. Once MD3 AI MCP is verified on live, deactivate Novamira there (decision 2).
 
 ## 12. Decisions (2026-11-14)
 
 The user approved the recommendations:
 
 1. **The MCP has its own user with the Editor role.** Only that user can approve connections, and an administrator never can (4.5).
-2. **Novamira gets deactivated on live** once MD3 WP MCP is verified there (rollout step 4).
+2. **Novamira gets deactivated on live** once MD3 AI MCP is verified there (rollout step 4).
 3. **Refresh tokens last 30 days**, and each one is replaced when it's used.
 4. **Content published over MCP never sends the Brevo web push.** If a push is wanted, it's sent by hand from wp-admin.
 5. **The plugin lives in its own repository** (`md3-wp-mcp`), like `md3-google-reviews`. Sites get a built copy.

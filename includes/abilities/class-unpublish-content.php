@@ -12,11 +12,11 @@ final class Unpublish_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Unpublish content', 'md3-wp-mcp' );
+		return __( 'Unpublish content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Moves content back to draft (published, scheduled, pending or private).', 'md3-wp-mcp' );
+		return __( 'Moves content back to draft (published, scheduled, pending or private).', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -51,10 +51,10 @@ final class Unpublish_Content extends Ability {
 		}
 		$type = get_post_type_object( $post->post_type );
 		if ( ! $type || ! current_user_can( 'edit_post', $post->ID ) || ! current_user_can( $type->cap->publish_posts ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to unpublish this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to unpublish this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		if ( 'trash' === $post->post_status ) {
-			return new \WP_Error( 'md3_mcp_trashed', __( 'This content is in the trash.', 'md3-wp-mcp' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'md3_mcp_trashed', __( 'This content is in the trash.', 'md3-ai-mcp' ), [ 'status' => 409 ] );
 		}
 
 		$result = wp_update_post( [ 'ID' => $post->ID, 'post_status' => 'draft' ], true );

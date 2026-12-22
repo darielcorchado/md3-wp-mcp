@@ -82,7 +82,7 @@ class Test_Admin extends Test_Case {
 
 		$location = $this->submit( 'md3_mcp_save_content', [ 'post_types' => [ 'page' ] ] );
 		$this->assertSame( [ 'page' ], Settings::post_types() );
-		$this->assertStringContainsString( 'page=md3-wp-mcp', $location );
+		$this->assertStringContainsString( 'page=md3-ai-mcp', $location );
 		$this->assertStringContainsString( 'tab=content', $location );
 	}
 
@@ -581,21 +581,21 @@ class Test_Admin extends Test_Case {
 		$this->assertSame( 'https://github.com/darielcorchado/md3-wp-mcp/blob/master/docs/troubleshooting.md', Diagnostics::GUIDE_URL );
 		$html = $this->render_security( null );
 		$this->assertStringContainsString( '<a href="' . esc_url( Diagnostics::GUIDE_URL ) . '" target="_blank" rel="noopener noreferrer">troubleshooting guide</a>', $html );
-		$this->assertSame( 'https://www.md3digitalsolutions.com/contact/?utm_source=md3-wp-mcp', Diagnostics::CONTACT_URL );
+		$this->assertSame( 'https://www.md3digitalsolutions.com/contact/?utm_source=md3-ai-mcp', Diagnostics::CONTACT_URL );
 		$this->assertStringContainsString( '<a href="' . esc_url( Diagnostics::CONTACT_URL ) . '" target="_blank" rel="noopener noreferrer">contact the developer</a>', $html );
 	}
 
 	public function test_auth_echo_route_compares_the_bearer_to_the_nonce() {
 		set_transient( 'md3_mcp_diag', 'secret-nonce', 60 );
 
-		$request = new WP_REST_Request( 'GET', '/md3-wp-mcp/v1/diagnostics/auth-echo' );
+		$request = new WP_REST_Request( 'GET', '/md3-ai-mcp/v1/diagnostics/auth-echo' );
 		$request->set_header( 'Authorization', 'Bearer secret-nonce' );
 		$response = rest_get_server()->dispatch( $request );
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( [ 'received' => true ], $response->get_data() );
 
 		foreach ( [ 'Bearer wrong', '' ] as $header ) {
-			$request = new WP_REST_Request( 'GET', '/md3-wp-mcp/v1/diagnostics/auth-echo' );
+			$request = new WP_REST_Request( 'GET', '/md3-ai-mcp/v1/diagnostics/auth-echo' );
 			if ( '' !== $header ) {
 				$request->set_header( 'Authorization', $header );
 			}
@@ -603,7 +603,7 @@ class Test_Admin extends Test_Case {
 		}
 
 		delete_transient( 'md3_mcp_diag' );
-		$request = new WP_REST_Request( 'GET', '/md3-wp-mcp/v1/diagnostics/auth-echo' );
+		$request = new WP_REST_Request( 'GET', '/md3-ai-mcp/v1/diagnostics/auth-echo' );
 		$request->set_header( 'Authorization', 'Bearer ' );
 		$this->assertGreaterThanOrEqual( 401, rest_get_server()->dispatch( $request )->get_status() );
 	}
@@ -637,7 +637,7 @@ class Test_Admin extends Test_Case {
 		add_filter( 'query', static fn ( $query ) => str_contains( $query, 'DROP' ) ? 'SELECT 1' : $query, 99 );
 
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'md3-wp-mcp/md3-wp-mcp.php' );
+			define( 'WP_UNINSTALL_PLUGIN', 'md3-ai-mcp/md3-ai-mcp.php' );
 		}
 		include dirname( __DIR__, 2 ) . '/uninstall.php';
 

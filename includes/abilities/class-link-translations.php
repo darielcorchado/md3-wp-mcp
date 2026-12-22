@@ -16,11 +16,11 @@ final class Link_Translations extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Link translations', 'md3-wp-mcp' );
+		return __( 'Link translations', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Sets the language of a post or page and links it with its translations in other languages (Polylang).', 'md3-wp-mcp' );
+		return __( 'Sets the language of a post or page and links it with its translations in other languages (Polylang).', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -62,7 +62,7 @@ final class Link_Translations extends Ability {
 			return $post;
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$languages = array_map( 'strval', (array) pll_languages_list() );
@@ -73,7 +73,7 @@ final class Link_Translations extends Ability {
 
 		$requested = (array) ( $input['translations'] ?? [] );
 		if ( isset( $requested[ $language ] ) && (int) $requested[ $language ] !== $post->ID ) {
-			return new \WP_Error( 'md3_mcp_bad_translation', __( 'The translation in the item\'s own language must be the item itself.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_bad_translation', __( 'The translation in the item\'s own language must be the item itself.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		$links = [];
@@ -88,10 +88,10 @@ final class Link_Translations extends Ability {
 				return $other;
 			}
 			if ( ! current_user_can( 'edit_post', $other->ID ) ) {
-				return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit a translation you listed.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+				return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit a translation you listed.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 			}
 			if ( $other->post_type !== $post->post_type ) {
-				return new \WP_Error( 'md3_mcp_bad_translation', __( 'Translations must be of the same content type.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+				return new \WP_Error( 'md3_mcp_bad_translation', __( 'Translations must be of the same content type.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 			}
 			if ( $lang !== $language ) {
 				$links[ $lang ] = $other->ID;
@@ -101,7 +101,7 @@ final class Link_Translations extends Ability {
 
 		// An item cannot be its own translation in another language, nor appear twice.
 		if ( in_array( $post->ID, $links, true ) || count( $links ) !== count( array_unique( $links ) ) ) {
-			return new \WP_Error( 'md3_mcp_bad_translation', __( 'Each translation must be a different item.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_bad_translation', __( 'Each translation must be a different item.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		$placing  = [ $language => $post->ID ] + $links;
@@ -173,7 +173,7 @@ final class Link_Translations extends Ability {
 	private static function translation_conflict(): \WP_Error {
 		return new \WP_Error(
 			'md3_mcp_translation_conflict',
-			__( 'This would replace or move an existing translation. Unlink it in wp-admin first.', 'md3-wp-mcp' ),
+			__( 'This would replace or move an existing translation. Unlink it in wp-admin first.', 'md3-ai-mcp' ),
 			[ 'status' => 409 ]
 		);
 	}

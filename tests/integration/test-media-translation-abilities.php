@@ -344,9 +344,9 @@ class Test_Media_Translation_Abilities extends Test_Case {
 
 	public function test_registry_lists_media_tools_and_link_translations_when_polylang_present() {
 		$names = Registry::names();
-		$this->assertContains( 'md3-wp-mcp/upload-media', $names );
-		$this->assertContains( 'md3-wp-mcp/set-featured-image', $names );
-		$this->assertContains( 'md3-wp-mcp/link-translations', $names );
-		$this->assertInstanceOf( Link_Translations::class, wp_get_ability( 'md3-wp-mcp/link-translations' ) ? new Link_Translations() : null );
+		$this->assertContains( 'md3-ai-mcp/upload-media', $names );
+		$this->assertContains( 'md3-ai-mcp/set-featured-image', $names );
+		$this->assertContains( 'md3-ai-mcp/link-translations', $names );
+		$this->assertInstanceOf( Link_Translations::class, wp_get_ability( 'md3-ai-mcp/link-translations' ) ? new Link_Translations() : null );
 	}
 }

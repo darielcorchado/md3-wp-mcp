@@ -21,7 +21,7 @@ final class Diagnostics {
 	const GUIDE_URL = 'https://github.com/darielcorchado/md3-wp-mcp/blob/master/docs/troubleshooting.md';
 
 	/** The developer's contact page, tagged with the plugin as the source. */
-	const CONTACT_URL = 'https://www.md3digitalsolutions.com/contact/?utm_source=md3-wp-mcp';
+	const CONTACT_URL = 'https://www.md3digitalsolutions.com/contact/?utm_source=md3-ai-mcp';
 
 	public static function register(): void {
 		add_action( 'rest_api_init', [ self::class, 'register_routes' ] );
@@ -74,21 +74,21 @@ final class Diagnostics {
 	}
 
 	private static function check_keys(): array {
-		$check = __( 'OAuth keys load', 'md3-wp-mcp' );
+		$check = __( 'OAuth keys load', 'md3-ai-mcp' );
 		try {
 			Keys::get();
 		} catch ( \Throwable $e ) {
 			return self::row( $check, false, $e->getMessage() );
 		}
-		return self::row( $check, true, __( 'Loaded.', 'md3-wp-mcp' ) );
+		return self::row( $check, true, __( 'Loaded.', 'md3-ai-mcp' ) );
 	}
 
 	private static function check_protected_resource( bool $oauth_on ): array {
-		return self::check_document( __( 'Protected resource metadata is served', 'md3-wp-mcp' ), 0, $oauth_on );
+		return self::check_document( __( 'Protected resource metadata is served', 'md3-ai-mcp' ), 0, $oauth_on );
 	}
 
 	private static function check_authorization_server( bool $oauth_on ): array {
-		return self::check_document( __( 'Authorization server metadata is served', 'md3-wp-mcp' ), 1, $oauth_on );
+		return self::check_document( __( 'Authorization server metadata is served', 'md3-ai-mcp' ), 1, $oauth_on );
 	}
 
 	/**
@@ -118,32 +118,32 @@ final class Diagnostics {
 
 		$code = self::status( $response );
 		if ( 404 === $code && ! $oauth_on ) {
-			return self::row( $check, false, __( "HTTP 404: OAuth is off because the site isn't served over HTTPS, so the plugin doesn't serve this document.", 'md3-wp-mcp' ) );
+			return self::row( $check, false, __( "HTTP 404: OAuth is off because the site isn't served over HTTPS, so the plugin doesn't serve this document.", 'md3-ai-mcp' ) );
 		}
 		if ( 404 === $code ) {
-			return self::row( $check, false, __( "HTTP 404: the web server doesn't pass this address to WordPress.", 'md3-wp-mcp' ), 'missing' );
+			return self::row( $check, false, __( "HTTP 404: the web server doesn't pass this address to WordPress.", 'md3-ai-mcp' ), 'missing' );
 		}
 		if ( 200 !== $code ) {
 			/* translators: %d: HTTP status. */
-			return self::row( $check, false, sprintf( __( 'HTTP %d.', 'md3-wp-mcp' ), $code ) );
+			return self::row( $check, false, sprintf( __( 'HTTP %d.', 'md3-ai-mcp' ), $code ) );
 		}
 
 		// An editor may have saved the uploaded file with a byte order mark.
 		$served = json_decode( (string) preg_replace( '/^\xEF\xBB\xBF/', '', (string) wp_remote_retrieve_body( $response ) ), true );
 		if ( ! is_array( $served ) ) {
-			return self::row( $check, false, __( 'HTTP 200, but not a JSON document. Something else answers this address (a cache or a firewall challenge page).', 'md3-wp-mcp' ) );
+			return self::row( $check, false, __( 'HTTP 200, but not a JSON document. Something else answers this address (a cache or a firewall challenge page).', 'md3-ai-mcp' ) );
 		}
 		if ( self::normalize( $served ) !== self::normalize( (array) json_decode( $expected, true ) ) ) {
-			return self::row( $check, false, __( 'HTTP 200, but the content is out of date: the site address, Automatic registration or the plugin changed, the file was edited, or a cache serves an old copy.', 'md3-wp-mcp' ), 'stale' );
+			return self::row( $check, false, __( 'HTTP 200, but the content is out of date: the site address, Automatic registration or the plugin changed, the file was edited, or a cache serves an old copy.', 'md3-ai-mcp' ), 'stale' );
 		}
 
 		$type = (string) wp_remote_retrieve_header( $response, 'content-type' );
 		$ctrl = (string) wp_remote_retrieve_header( $response, 'cache-control' );
 		if ( str_contains( $type, 'json' ) && str_contains( $ctrl, 'no-store' ) ) {
-			return self::row( $check, true, __( 'HTTP 200, served by WordPress.', 'md3-wp-mcp' ) );
+			return self::row( $check, true, __( 'HTTP 200, served by WordPress.', 'md3-ai-mcp' ) );
 		}
 		/* translators: 1: Content-Type, 2: Cache-Control. */
-		return self::row( $check, true, sprintf( __( 'HTTP 200, a static file or cached copy with the expected content (Content-Type "%1$s", Cache-Control "%2$s").', 'md3-wp-mcp' ), $type, $ctrl ) );
+		return self::row( $check, true, sprintf( __( 'HTTP 200, a static file or cached copy with the expected content (Content-Type "%1$s", Cache-Control "%2$s").', 'md3-ai-mcp' ), $type, $ctrl ) );
 	}
 
 	/**
@@ -181,7 +181,7 @@ final class Diagnostics {
 	}
 
 	private static function check_unauthenticated_mcp(): array {
-		$check    = __( 'The MCP endpoint refuses requests without a token', 'md3-wp-mcp' );
+		$check    = __( 'The MCP endpoint refuses requests without a token', 'md3-ai-mcp' );
 		$response = self::request(
 			'POST',
 			OAuth::resource_url(),
@@ -199,11 +199,11 @@ final class Diagnostics {
 		$ok        = 401 === $code && '' !== $challenge;
 
 		/* translators: 1: HTTP status, 2: whether a WWW-Authenticate header was sent (yes/no). */
-		return self::row( $check, $ok, sprintf( __( 'HTTP %1$d, WWW-Authenticate header: %2$s.', 'md3-wp-mcp' ), $code, '' !== $challenge ? __( 'yes', 'md3-wp-mcp' ) : __( 'no', 'md3-wp-mcp' ) ) );
+		return self::row( $check, $ok, sprintf( __( 'HTTP %1$d, WWW-Authenticate header: %2$s.', 'md3-ai-mcp' ), $code, '' !== $challenge ? __( 'yes', 'md3-ai-mcp' ) : __( 'no', 'md3-ai-mcp' ) ) );
 	}
 
 	private static function check_authorization_header( string $nonce ): array {
-		$check    = __( 'The Authorization header reaches PHP', 'md3-wp-mcp' );
+		$check    = __( 'The Authorization header reaches PHP', 'md3-ai-mcp' );
 		$response = self::request(
 			'GET',
 			rest_url( OAuth::REST_NAMESPACE . self::ROUTE ),
@@ -221,14 +221,14 @@ final class Diagnostics {
 			$check,
 			$ok,
 			$ok
-				? __( 'Received.', 'md3-wp-mcp' )
+				? __( 'Received.', 'md3-ai-mcp' )
 				/* translators: %d: HTTP status. */
-				: sprintf( __( 'Not received (HTTP %d). The web server strips the Authorization header; pass it to PHP.', 'md3-wp-mcp' ), $code )
+				: sprintf( __( 'Not received (HTTP %d). The web server strips the Authorization header; pass it to PHP.', 'md3-ai-mcp' ), $code )
 		);
 	}
 
 	private static function check_authorize_page(): array {
-		$check    = __( 'The authorize page is reachable and not cached or redirected', 'md3-wp-mcp' );
+		$check    = __( 'The authorize page is reachable and not cached or redirected', 'md3-ai-mcp' );
 		$response = self::request( 'GET', OAuth::authorize_url() );
 		if ( is_string( $response ) ) {
 			return self::row( $check, false, $response );
@@ -236,7 +236,7 @@ final class Diagnostics {
 		$code = self::status( $response );
 
 		/* translators: %d: HTTP status. */
-		return self::row( $check, 400 === $code, sprintf( __( 'HTTP %d without parameters (400 expected).', 'md3-wp-mcp' ), $code ) );
+		return self::row( $check, 400 === $code, sprintf( __( 'HTTP %d without parameters (400 expected).', 'md3-ai-mcp' ), $code ) );
 	}
 
 	/**

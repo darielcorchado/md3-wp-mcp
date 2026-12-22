@@ -13,11 +13,11 @@ final class Create_Term extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Create term', 'md3-wp-mcp' );
+		return __( 'Create term', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Creates a category, tag or other term in a taxonomy used by the enabled content types.', 'md3-wp-mcp' );
+		return __( 'Creates a category, tag or other term in a taxonomy used by the enabled content types.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -61,16 +61,16 @@ final class Create_Term extends Ability {
 	public function execute( array $input ): array|\WP_Error {
 		$taxonomy = (string) $input['taxonomy'];
 		if ( ! in_array( $taxonomy, Content_Formatter::allowed_taxonomies(), true ) ) {
-			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Unknown taxonomy for the enabled content types.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Unknown taxonomy for the enabled content types.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 		$caps = get_taxonomy( $taxonomy )->cap;
 		if ( ! current_user_can( $caps->edit_terms ) && ! current_user_can( $caps->manage_terms ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to create terms in this taxonomy.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to create terms in this taxonomy.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$name = Content_Sanitizer::plain( (string) $input['name'] );
 		if ( '' === $name ) {
-			return new \WP_Error( 'md3_mcp_bad_name', __( 'The term name is empty.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_bad_name', __( 'The term name is empty.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		$args = [];
@@ -79,7 +79,7 @@ final class Create_Term extends Ability {
 		}
 		if ( ! empty( $input['parent'] ) ) {
 			if ( ! is_taxonomy_hierarchical( $taxonomy ) || ! term_exists( (int) $input['parent'], $taxonomy ) ) {
-				return new \WP_Error( 'md3_mcp_bad_term', __( 'parent must be an existing term of a hierarchical taxonomy.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+				return new \WP_Error( 'md3_mcp_bad_term', __( 'parent must be an existing term of a hierarchical taxonomy.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 			}
 			$args['parent'] = (int) $input['parent'];
 		}

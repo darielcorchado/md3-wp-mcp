@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title><?php esc_html_e( 'Connect an AI client', 'md3-wp-mcp' ); ?> &lsaquo; <?php echo esc_html( $view['site_name'] ); ?></title>
+<title><?php esc_html_e( 'Connect an AI client', 'md3-ai-mcp' ); ?> &lsaquo; <?php echo esc_html( $view['site_name'] ); ?></title>
 <style>
 	:root { color-scheme: light dark; --bg: #f0f0f1; --card: #fff; --text: #1d2327; --muted: #50575e; --border: #dcdcde; --accent: #2271b1; }
 	@media (prefers-color-scheme: dark) { :root { --bg: #1d2327; --card: #2c3338; --text: #f0f0f1; --muted: #c3c4c7; --border: #50575e; --accent: #72aee6; } }
@@ -36,12 +36,12 @@ defined( 'ABSPATH' ) || exit;
 </head>
 <body>
 <main>
-	<h1><?php esc_html_e( 'Connect an AI client', 'md3-wp-mcp' ); ?></h1>
+	<h1><?php esc_html_e( 'Connect an AI client', 'md3-ai-mcp' ); ?></h1>
 	<p>
 		<?php
 		printf(
 			/* translators: 1: client name, 2: site name. */
-			esc_html__( '%1$s wants to work with the content of %2$s.', 'md3-wp-mcp' ),
+			esc_html__( '%1$s wants to work with the content of %2$s.', 'md3-ai-mcp' ),
 			'<span class="client">' . esc_html( $view['client_name'] ) . '</span>',
 			'<span class="client">' . esc_html( $view['site_name'] ) . '</span>'
 		);
@@ -51,16 +51,16 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 		printf(
 			/* translators: %s: host (or app scheme) that receives the authorization. */
-			esc_html__( 'If you approve, you will be sent back to %s.', 'md3-wp-mcp' ),
+			esc_html__( 'If you approve, you will be sent back to %s.', 'md3-ai-mcp' ),
 			'<span class="client">' . esc_html( $view['redirect_label'] ) . '</span>'
 		);
 		?>
-		<?php esc_html_e( 'Only approve if you started this connection yourself.', 'md3-wp-mcp' ); ?>
+		<?php esc_html_e( 'Only approve if you started this connection yourself.', 'md3-ai-mcp' ); ?>
 	</p>
 
 	<form method="post" action="<?php echo esc_url( $view['action_url'] ); ?>">
 		<fieldset>
-			<legend><?php esc_html_e( 'Allow it to', 'md3-wp-mcp' ); ?></legend>
+			<legend><?php esc_html_e( 'Allow it to', 'md3-ai-mcp' ); ?></legend>
 			<?php foreach ( $view['scopes'] as $scope ) : ?>
 				<label>
 					<input type="checkbox" name="scopes[]" value="<?php echo esc_attr( $scope['id'] ); ?>"<?php checked( $scope['checked'] ); ?><?php disabled( $scope['disabled'] ); ?>>
@@ -73,8 +73,8 @@ defined( 'ABSPATH' ) || exit;
 		<?php wp_nonce_field( $view['nonce_action'], '_wpnonce', false ); ?>
 
 		<div class="actions">
-			<button type="submit" name="decision" value="approve" class="approve"><?php esc_html_e( 'Approve', 'md3-wp-mcp' ); ?></button>
-			<button type="submit" name="decision" value="deny" class="deny"><?php esc_html_e( 'Deny', 'md3-wp-mcp' ); ?></button>
+			<button type="submit" name="decision" value="approve" class="approve"><?php esc_html_e( 'Approve', 'md3-ai-mcp' ); ?></button>
+			<button type="submit" name="decision" value="deny" class="deny"><?php esc_html_e( 'Deny', 'md3-ai-mcp' ); ?></button>
 		</div>
 	</form>
 
@@ -82,7 +82,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 		printf(
 			/* translators: %s: login name of the signed-in user. */
-			esc_html__( 'Signed in as %s. The connection will act as this user.', 'md3-wp-mcp' ),
+			esc_html__( 'Signed in as %s. The connection will act as this user.', 'md3-ai-mcp' ),
 			'<strong>' . esc_html( $view['user_login'] ) . '</strong>'
 		);
 		?>

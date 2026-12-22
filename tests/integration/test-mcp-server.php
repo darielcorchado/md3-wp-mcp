@@ -89,7 +89,7 @@ class Test_Mcp_Server extends Test_Case {
 		$response = $this->mcp_call(
 			'tools/call',
 			[
-				'name'      => McpNameSanitizer::sanitize_name( 'md3-wp-mcp/create-content' ),
+				'name'      => McpNameSanitizer::sanitize_name( 'md3-ai-mcp/create-content' ),
 				'arguments' => [ 'title' => 'Via MCP', 'content' => '<p>Hello</p>' ],
 			]
 		);
@@ -108,7 +108,7 @@ class Test_Mcp_Server extends Test_Case {
 		$response = $this->mcp_call(
 			'tools/call',
 			[
-				'name'      => McpNameSanitizer::sanitize_name( 'md3-wp-mcp/publish-content' ),
+				'name'      => McpNameSanitizer::sanitize_name( 'md3-ai-mcp/publish-content' ),
 				'arguments' => [ 'id' => $id ],
 			]
 		);
@@ -135,7 +135,7 @@ class Test_Mcp_Server extends Test_Case {
 		$handler->log(
 			'Tool permission check failed',
 			[
-				'tool_name'      => 'md3-wp-mcp-publish-content',
+				'tool_name'      => 'md3-ai-mcp-publish-content',
 				'error_code'     => 'md3_mcp_insufficient_scope',
 				'failure_reason' => FailureReason::PERMISSION_CHECK_FAILED,
 			]
@@ -167,6 +167,6 @@ class Test_Mcp_Server extends Test_Case {
 			[ 'name' => 'mcp-adapter-discover-abilities', 'arguments' => new stdClass() ],
 			'/mcp/mcp-adapter-default-server'
 		);
-		$this->assertStringNotContainsString( 'md3-wp-mcp/', wp_json_encode( $response->get_data() ) );
+		$this->assertStringNotContainsString( 'md3-ai-mcp/', wp_json_encode( $response->get_data() ) );
 	}
 }

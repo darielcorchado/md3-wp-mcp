@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-<!-- synced-with: f696a5e -->
+<!-- synced-with: 0b3c3db -->
 <!-- Keep in sync with the code: run the sync-claude-md skill (.claude/skills/sync-claude-md). -->
 
-MD3 WP MCP is a WordPress plugin: a content-only MCP server with its own OAuth 2.1 server. AI clients can list, read, draft, edit, publish and trash posts and pages, and nothing else. Author: Dariel Corchado (sole author).
+MD3 AI MCP is a WordPress plugin: a content-only MCP server with its own OAuth 2.1 server. AI clients can list, read, draft, edit, publish and trash posts and pages, and nothing else. Author: Dariel Corchado (sole author).
 
 - What it does and how to set it up: [README.md](README.md)
 - Why it is built this way, and the security model: [docs/design.md](docs/design.md)
@@ -24,7 +24,7 @@ GitHub runs the same `bin/test.sh` on every pull request into `stage` or `master
 ## Layout
 
 ```
-md3-wp-mcp.php          Header, constants, requirement checks, boots Plugin on plugins_loaded
+md3-ai-mcp.php          Header, constants, requirement checks, boots Plugin on plugins_loaded
 uninstall.php           Drops the tables, options and transients
 includes/
   class-plugin.php      boot(): schema upgrade, abilities, MCP server, OAuth, upload page, cleanup cron, admin
@@ -49,7 +49,7 @@ docs/                   design.md, implementation-plan.md, development.md, troub
 
 ## How a tool call is checked
 
-1. `Bearer_Guard` on `determine_current_user` sets the user from our access token, **only** on the `/md3-wp-mcp/mcp` route, and stores the identity in `Request_Context`.
+1. `Bearer_Guard` on `determine_current_user` sets the user from our access token, **only** on the `/md3-ai-mcp/mcp` route, and stores the identity in `Request_Context`.
 2. `rest_request_before_callbacks` refuses that identity on every other route.
 3. `Mcp\Server::transport_permission()`: an identity from our token, the current user is `Settings::mcp_user_id()` (which returns 0 for a user with `manage_options`), and the per-token rate limit.
 4. `Ability::check_permission()`: the token's scope, then `object_permission()` (post type enabled, WordPress capability).
@@ -71,7 +71,8 @@ docs/                   design.md, implementation-plan.md, development.md, troub
 ## Conventions
 
 - PHP 8.2, namespace `MD3\WPMCP\…`, WordPress coding standards (tabs). Files are `class-<name>.php`, loaded by Composer's classmap over `includes/`.
-- Text domain `md3-wp-mcp` on every string people see. Error codes are `md3_mcp_*`. Options start with `md3_wp_mcp_`, transients with `md3_mcp_`.
+- Public name `md3-ai-mcp` (MD3 AI MCP): folder, main file, text domain, MCP endpoint `/md3-ai-mcp/mcp`, REST namespace `md3-ai-mcp/v1`, ability prefix `md3-ai-mcp/`. Internal names keep the old prefix on purpose (`md3_wp_mcp_*` options and functions, `MD3_WP_MCP_*` constants, `MD3\WPMCP`): renaming them needs a data migration. The GitHub repo is still `md3-wp-mcp`.
+- Text domain `md3-ai-mcp` on every string people see. Error codes are `md3_mcp_*`. Options start with `md3_wp_mcp_`, transients with `md3_mcp_`.
 - Filters: `md3_wp_mcp_client_ip`, `md3_wp_mcp_redirect_schemes`, `md3_mcp_trash_enabled`.
 - Write the failing test first. Tests use `Test_Case` helpers: `as_mcp_user()`, `run_ability()`, `issue_token()`, `serve()`, `mcp_call()`.
 - New tool: class in `includes/abilities/`, add to `Registry::abilities()`, test it, add it to the README and design.md tool tables.
@@ -95,7 +96,7 @@ These skills commit after every task. In this repo they don't: the Git rules bel
 ## Testing a change
 
 1. **Tests:** `bin/test.sh` must pass with no `[ERROR]` lines. Tests can't see the web server, the page cache or the AI clients, so also:
-2. **Local site:** `bin/sync-to-site.sh <path to the md3digitalsolutions repo>`, then open any wp-admin page at http://localhost:8080 (this runs the schema upgrade). `WP_ENVIRONMENT_TYPE` is `local` there, so plain HTTP is allowed. Connect Claude Code (`claude mcp add --transport http md3 http://localhost:8080/wp-json/md3-wp-mcp/mcp`, then `/mcp`) or the MCP Inspector and call the tools you changed. Check wp-admin and the **Log** tab.
+2. **Local site:** `bin/sync-to-site.sh <path to the md3digitalsolutions repo>`, then open any wp-admin page at http://localhost:8080 (this runs the schema upgrade). `WP_ENVIRONMENT_TYPE` is `local` there, so plain HTTP is allowed. Connect Claude Code (`claude mcp add --transport http md3 http://localhost:8080/wp-json/md3-ai-mcp/mcp`, then `/mcp`) or the MCP Inspector and call the tools you changed. Check wp-admin and the **Log** tab.
 3. **Staging (GridPane):** sync into the site repo, commit and deploy. Run Diagnostics; if it offers the discovery files, upload the ZIP to the web root and click "Check again". Then the same calls from claude.ai.
 
 The upload link end to end: ask the AI to set an image attached in the chat as the featured image of a draft. Open the link, upload the image and say it's done. The AI calls `get-upload`, then `set-featured-image`. Then check:

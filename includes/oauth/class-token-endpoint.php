@@ -24,7 +24,7 @@ final class Token_Endpoint {
 	const RATE_WINDOW = 60;
 
 	/**
-	 * `POST /md3-wp-mcp/v1/oauth/token`: the authorization code and refresh
+	 * `POST /md3-ai-mcp/v1/oauth/token`: the authorization code and refresh
 	 * token grants, answered by league.
 	 */
 	public static function token( \WP_REST_Request $request ): \WP_REST_Response {
@@ -37,7 +37,7 @@ final class Token_Endpoint {
 		} catch ( OAuthServerException $e ) {
 			$psr = $e->generateHttpResponse( new Response() );
 		} catch ( \Throwable $e ) {
-			return OAuth::error( 'server_error', __( 'The token could not be issued.', 'md3-wp-mcp' ), 500 );
+			return OAuth::error( 'server_error', __( 'The token could not be issued.', 'md3-ai-mcp' ), 500 );
 		}
 
 		$response = Psr7_Bridge::to_rest( $psr );
@@ -48,7 +48,7 @@ final class Token_Endpoint {
 	}
 
 	/**
-	 * `POST /md3-wp-mcp/v1/oauth/revoke` (RFC 7009).
+	 * `POST /md3-ai-mcp/v1/oauth/revoke` (RFC 7009).
 	 *
 	 * Accepts an access token (a JWT signed by this site) or a refresh token
 	 * (decrypted with this site's key) and revokes it with its pair, but only
@@ -63,7 +63,7 @@ final class Token_Endpoint {
 		$token     = $request->get_param( 'token' );
 		$client_id = $request->get_param( 'client_id' );
 		if ( ! is_string( $token ) || '' === $token || ! is_string( $client_id ) || '' === $client_id ) {
-			return OAuth::error( 'invalid_request', __( 'The token and client_id parameters are required.', 'md3-wp-mcp' ), 400 );
+			return OAuth::error( 'invalid_request', __( 'The token and client_id parameters are required.', 'md3-ai-mcp' ), 400 );
 		}
 
 		$jti = self::access_token_id( $token );
