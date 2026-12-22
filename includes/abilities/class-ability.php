@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract class Ability {
 
-	const PREFIX   = 'md3-wp-mcp/';
-	const CATEGORY = 'md3-wp-mcp';
+	const PREFIX   = 'md3-ai-mcp/';
+	const CATEGORY = 'md3-ai-mcp';
 
 	/** Statuses visitors can see, or will at the scheduled time. */
 	const LIVE_STATUSES = [ 'publish', 'future', 'private' ];
 
 	/**
-	 * Ability name without the `md3-wp-mcp/` prefix.
+	 * Ability name without the `md3-ai-mcp/` prefix.
 	 */
 	abstract public function name(): string;
 
@@ -87,7 +87,7 @@ abstract class Ability {
 		Request_Context::deny_scope( $scope );
 		return new \WP_Error(
 			'md3_mcp_insufficient_scope',
-			__( 'The access token does not grant the scope this tool needs.', 'md3-wp-mcp' ),
+			__( 'The access token does not grant the scope this tool needs.', 'md3-ai-mcp' ),
 			[ 'status' => 403 ]
 		);
 	}
@@ -125,10 +125,10 @@ abstract class Ability {
 		$post = $id > 0 ? get_post( $id ) : null;
 
 		if ( ! $post || in_array( $post->post_type, [ 'attachment', 'revision' ], true ) ) {
-			return new \WP_Error( 'md3_mcp_not_found', __( 'Content not found.', 'md3-wp-mcp' ), [ 'status' => 404 ] );
+			return new \WP_Error( 'md3_mcp_not_found', __( 'Content not found.', 'md3-ai-mcp' ), [ 'status' => 404 ] );
 		}
 		if ( ! Settings::is_allowed_post_type( $post->post_type ) ) {
-			return new \WP_Error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		return $post;
 	}

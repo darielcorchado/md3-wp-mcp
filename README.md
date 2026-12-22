@@ -1,4 +1,4 @@
-# MD3 WP MCP
+# MD3 AI MCP
 
 A content-only MCP server for WordPress, with its own OAuth 2.1 sign-in. It lets AI assistants (Claude, ChatGPT, Gemini, Muse) list, read, draft, edit, publish and trash posts and pages, set featured images, fill in Rank Math SEO fields and link Polylang translations. It can never touch code, plugins, themes, users or settings.
 
@@ -14,9 +14,19 @@ Polylang and Rank Math are optional. The translation tool only appears when Poly
 
 ## Installation
 
-1. Upload the release zip (see [Building a release zip](#building-a-release-zip)) through **Plugins → Add New → Upload Plugin**, or run `bin/sync-to-site.sh <site-repo>` to copy a production build into `<site-repo>/wp-content/plugins/md3-wp-mcp/`.
-2. Activate **MD3 WP MCP** under **Plugins**.
-3. Go to **Settings → MD3 WP MCP** and follow [Setup](#setup).
+1. Upload the release zip (see [Building a release zip](#building-a-release-zip)) through **Plugins → Add New → Upload Plugin**, or run `bin/sync-to-site.sh <site-repo>` to copy a production build into `<site-repo>/wp-content/plugins/md3-ai-mcp/`.
+2. Activate **MD3 AI MCP** under **Plugins**.
+3. Go to **Settings → MD3 AI MCP** and follow [Setup](#setup).
+
+### Upgrading from MD3 WP MCP
+
+The plugin was called MD3 WP MCP (`md3-wp-mcp`) up to version 0.3.1. It now installs into `wp-content/plugins/md3-ai-mcp/`, and the MCP URL is `/wp-json/md3-ai-mcp/mcp`. Your settings, connections, OAuth keys and log are kept.
+
+1. Put the new copy in `wp-content/plugins/md3-ai-mcp/` (`bin/sync-to-site.sh` does it), and remove `wp-content/plugins/md3-wp-mcp/` with Git, SFTP or your host's file manager. **Don't delete the old copy from the Plugins screen**: that runs its uninstall, which drops the plugin's tables and its OAuth keys. While MD3 AI MCP is active it refuses that deletion, but if the new copy isn't active yet nothing stops it.
+2. Activate **MD3 AI MCP** under **Plugins**.
+3. If you allowed the old paths in a firewall (GridPane 7G, Cloudflare, Wordfence, ModSecurity, Sucuri), change every `md3-wp-mcp` in those rules to `md3-ai-mcp`. See [docs/troubleshooting.md](docs/troubleshooting.md).
+4. If you serve the discovery documents as static files, run **Diagnostics**, upload the new files, and delete `.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/`.
+5. Reconnect every AI client with the new MCP URL. Tokens issued for the old URL don't work on the new one.
 
 ## Setup
 
@@ -25,7 +35,7 @@ Polylang and Rank Math are optional. The translation tool only appears when Poly
 The plugin acts as one dedicated WordPress account, never as a person.
 
 1. In **Users → Add New**, create a user such as `md3-mcp` ("MD3 MCP") with the **Editor** role. Administrators are refused.
-2. In **Settings → MD3 WP MCP → Security**, choose it as the **MCP user**. The list shows Editors only.
+2. In **Settings → MD3 AI MCP → Security**, choose it as the **MCP user**. The list shows Editors only.
 
 Until a user is chosen, the MCP endpoint and the consent page refuse every request and say why.
 
@@ -58,7 +68,7 @@ The signing and encryption keys are created on first use and kept in the databas
 
 ## Connecting a client
 
-The MCP URL is `https://<your-site>/wp-json/md3-wp-mcp/mcp`. The **Connect** tab shows it with copy buttons. Each client sends you to a WordPress sign-in and a consent screen. Sign in as the MCP user.
+The MCP URL is `https://<your-site>/wp-json/md3-ai-mcp/mcp`. The **Connect** tab shows it with copy buttons. Each client sends you to a WordPress sign-in and a consent screen. Sign in as the MCP user.
 
 | Client | Steps |
 |---|---|
@@ -70,7 +80,7 @@ The MCP URL is `https://<your-site>/wp-json/md3-wp-mcp/mcp`. The **Connect** tab
 
 These client screens change often. Each one is checked on staging before a release, and the Connect tab is updated to match.
 
-Connected apps are listed in **Settings → MD3 WP MCP → Connections**, where you can revoke them. The MCP user also sees its own connections on its profile page.
+Connected apps are listed in **Settings → MD3 AI MCP → Connections**, where you can revoke them. The MCP user also sees its own connections on its profile page.
 
 ## Scopes and the consent screen
 
@@ -87,7 +97,7 @@ A client that asks for no scope gets `content:read content:write`. A tool whose 
 
 ## Tools
 
-Every tool is named `md3-wp-mcp/<tool>` and checks the scope, the allowed post types and the MCP user's normal WordPress capabilities.
+Every tool is named `md3-ai-mcp/<tool>` and checks the scope, the allowed post types and the MCP user's normal WordPress capabilities.
 
 | Tool | Scope | What it does |
 |---|---|---|
@@ -139,7 +149,7 @@ If a client can't connect although Diagnostics passes, a firewall or the web ser
 
 - **Authorization header.** The sign-in flow and every tool call need it. If the Diagnostics check says it is not received, pass it on to PHP in the web server configuration. On Nginx with PHP-FPM that is `fastcgi_param HTTP_AUTHORIZATION $http_authorization;`. On Apache, `SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1`.
 - **`/.well-known/` and `/wp-json/`.** Exclude `/.well-known/oauth-*`, `/md3-mcp/authorize`, `/md3-mcp/upload/*` and `/wp-json/*` from the page cache, and make sure nothing redirects or challenges them. The plugin sends `no-store` headers, but a full-page cache can still ignore them. On GridPane, check the Nginx page cache first. Let's Encrypt only uses `/.well-known/acme-challenge/`, so it is not affected.
-- **When `/.well-known/` is blocked.** Some web servers never pass `/.well-known/` to WordPress (on GridPane, `location ~ /\.well-known { allow all; }` only serves files from disk), so the two discovery documents return 404 and no AI client can connect. Diagnostics then offers them as files: a ZIP that already holds the folder structure, and each file on its own. Extract the ZIP in the folder your domain's root address serves (the web root, such as `htdocs` or `public_html`; `web` on Bedrock), which isn't always the WordPress folder, then click **Check again**. The plugin never writes the files itself. Diagnostics accepts them whatever headers the server sends, as long as the content matches, and warns when it doesn't (after changing the site address or Automatic registration, or after a plugin update), with fresh files. Run Diagnostics after each of those. Static files don't carry the plugin's CORS headers, so a browser-based client such as the MCP Inspector web app can't read them; claude.ai and the command-line clients aren't affected. When you uninstall the plugin, delete `.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp` and `.well-known/oauth-authorization-server/md3-mcp`, not the whole `.well-known` folder. The **Show the discovery files anyway** link under Diagnostics gives you the files on hosts where the checks can't run.
+- **When `/.well-known/` is blocked.** Some web servers never pass `/.well-known/` to WordPress (on GridPane, `location ~ /\.well-known { allow all; }` only serves files from disk), so the two discovery documents return 404 and no AI client can connect. Diagnostics then offers them as files: a ZIP that already holds the folder structure, and each file on its own. Extract the ZIP in the folder your domain's root address serves (the web root, such as `htdocs` or `public_html`; `web` on Bedrock), which isn't always the WordPress folder, then click **Check again**. The plugin never writes the files itself. Diagnostics accepts them whatever headers the server sends, as long as the content matches, and warns when it doesn't (after changing the site address or Automatic registration, or after a plugin update), with fresh files. Run Diagnostics after each of those. Static files don't carry the plugin's CORS headers, so a browser-based client such as the MCP Inspector web app can't read them; claude.ai and the command-line clients aren't affected. When you uninstall the plugin, delete `.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp` and `.well-known/oauth-authorization-server/md3-mcp`, not the whole `.well-known` folder. The **Show the discovery files anyway** link under Diagnostics gives you the files on hosts where the checks can't run.
 - **Upload page.** `/md3-mcp/upload/<token>` is opened by the user's browser, so no bot exception is needed. It needs pretty permalinks, like the authorize page. Make sure firewall rules (such as GridPane's 7G) allow a `multipart/form-data` POST of up to 10 MB to that path, and that the web server's and PHP's upload limits (`client_max_body_size`, `upload_max_filesize`, `post_max_size`) are at least 10 MB.
 - **Reverse proxy or CDN.** The per-IP limits on registration, sign-in and tokens (30 per minute each) use `REMOTE_ADDR`. Behind a proxy that is the proxy's address, so every visitor shares one limit. Forwarded headers are not trusted by default, because any client can send them. If the proxy sets one reliably, return it from the `md3_wp_mcp_client_ip` filter, for example on Cloudflare: `add_filter( 'md3_wp_mcp_client_ip', fn ( $ip ) => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $ip );`. Values that are not an IP address are ignored.
 - **Polylang.** `/md3-mcp/authorize`, `/md3-mcp/upload/*` and `/.well-known/*` must not get a language prefix.

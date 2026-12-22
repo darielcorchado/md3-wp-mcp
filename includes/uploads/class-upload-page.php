@@ -103,20 +103,20 @@ final class Upload_Page {
 	 */
 	public static function handle( string $method, string $token, array $post, array $files, array $query = [] ) {
 		if ( ! OAuth::transport_allowed() ) {
-			return self::error( 403, esc_html__( 'Uploading requires HTTPS.', 'md3-wp-mcp' ) );
+			return self::error( 403, esc_html__( 'Uploading requires HTTPS.', 'md3-ai-mcp' ) );
 		}
 		if ( ! Rate_Limiter::hit( 'upload_page', Plugin::client_ip_hash(), self::RATE_LIMIT, self::RATE_WINDOW ) ) {
-			return self::error( 429, esc_html__( 'Too many requests. Wait a minute and try again.', 'md3-wp-mcp' ) );
+			return self::error( 429, esc_html__( 'Too many requests. Wait a minute and try again.', 'md3-ai-mcp' ) );
 		}
 
 		$method = strtoupper( $method );
 		if ( 'GET' !== $method && 'POST' !== $method ) {
-			return self::error( 405, esc_html__( 'Method not allowed.', 'md3-wp-mcp' ) );
+			return self::error( 405, esc_html__( 'Method not allowed.', 'md3-ai-mcp' ) );
 		}
 
 		$row = Upload_Links::find_by_token( $token );
 		if ( ! $row ) {
-			return self::error( 404, esc_html__( 'This upload link is not valid. Ask the AI for a new one.', 'md3-wp-mcp' ) );
+			return self::error( 404, esc_html__( 'This upload link is not valid. Ask the AI for a new one.', 'md3-ai-mcp' ) );
 		}
 
 		// Where the browser lands after a successful upload.
@@ -146,7 +146,7 @@ final class Upload_Page {
 		// acting as the MCP user.
 		$nonce = $post['_wpnonce'] ?? '';
 		if ( ! is_string( $nonce ) || ! wp_verify_nonce( $nonce, self::NONCE_PREFIX . $row->id ) ) {
-			return self::error( 403, esc_html__( 'This page has expired. Open the upload link again.', 'md3-wp-mcp' ) );
+			return self::error( 403, esc_html__( 'This page has expired. Open the upload link again.', 'md3-ai-mcp' ) );
 		}
 
 		$previous = get_current_user_id();
@@ -186,16 +186,16 @@ final class Upload_Page {
 		// An upload in progress counts as used, until it expires.
 		if ( Upload_Links::UPLOADED === $state || ( Upload_Links::UPLOADING === $row->status && Upload_Links::EXPIRED !== $state ) ) {
 			self::log( $row, 'denied', 'used' );
-			return self::error( 410, esc_html__( 'This upload link has already been used. Ask the AI for a new one if you need to add another image.', 'md3-wp-mcp' ) );
+			return self::error( 410, esc_html__( 'This upload link has already been used. Ask the AI for a new one if you need to add another image.', 'md3-ai-mcp' ) );
 		}
 		if ( Upload_Links::EXPIRED === $state ) {
 			self::log( $row, 'denied', 'expired' );
-			return self::error( 410, esc_html__( 'This upload link has expired. Ask the AI for a new one.', 'md3-wp-mcp' ) );
+			return self::error( 410, esc_html__( 'This upload link has expired. Ask the AI for a new one.', 'md3-ai-mcp' ) );
 		}
 		// The MCP user changed, or the connection was revoked or ran out.
 		if ( Settings::mcp_user_id() !== (int) $row->user_id || ! Tokens::is_live_connection( (string) $row->client_id, (int) $row->user_id ) ) {
 			self::log( $row, 'denied', 'connection' );
-			return self::error( 403, esc_html__( 'This upload link no longer works because the AI connection that made it was closed.', 'md3-wp-mcp' ) );
+			return self::error( 403, esc_html__( 'This upload link no longer works because the AI connection that made it was closed.', 'md3-ai-mcp' ) );
 		}
 		return null;
 	}
@@ -210,15 +210,15 @@ final class Upload_Page {
 	 */
 	private static function upload( object $row, $file ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			return self::retry( 403, __( 'The MCP user is not allowed to upload files.', 'md3-wp-mcp' ) );
+			return self::retry( 403, __( 'The MCP user is not allowed to upload files.', 'md3-ai-mcp' ) );
 		}
 
 		$error = is_array( $file ) ? (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) : UPLOAD_ERR_NO_FILE;
 		if ( UPLOAD_ERR_NO_FILE === $error ) {
-			return self::retry( 400, __( 'Choose an image to upload.', 'md3-wp-mcp' ) );
+			return self::retry( 400, __( 'Choose an image to upload.', 'md3-ai-mcp' ) );
 		}
 		if ( UPLOAD_ERR_OK !== $error || empty( $file['tmp_name'] ) ) {
-			return self::retry( 400, __( 'The file could not be received. Try again.', 'md3-wp-mcp' ) );
+			return self::retry( 400, __( 'The file could not be received. Try again.', 'md3-ai-mcp' ) );
 		}
 
 		$parent = 0;
@@ -231,7 +231,7 @@ final class Upload_Page {
 			// needs a link made with the publish scope.
 			$post = get_post( $parent );
 			if ( ! $row->can_publish && $post && in_array( $post->post_status, Ability::LIVE_STATUSES, true ) ) {
-				return self::retry( 403, __( 'The content this image goes with is now published, and this link was not made with permission to change published content.', 'md3-wp-mcp' ) );
+				return self::retry( 403, __( 'The content this image goes with is now published, and this link was not made with permission to change published content.', 'md3-ai-mcp' ) );
 			}
 		}
 
@@ -243,7 +243,7 @@ final class Upload_Page {
 		$link_id = (string) $row->id;
 		if ( ! Upload_Links::claim( $link_id ) ) {
 			wp_delete_file( (string) $file['tmp_name'] );
-			return self::error( 410, esc_html__( 'This upload link has already been used or has expired. Ask the AI for a new one.', 'md3-wp-mcp' ) );
+			return self::error( 410, esc_html__( 'This upload link has already been used or has expired. Ask the AI for a new one.', 'md3-ai-mcp' ) );
 		}
 
 		// Record the attachment as soon as it exists, before the image sizes
@@ -261,7 +261,7 @@ final class Upload_Page {
 		if ( is_wp_error( $media ) ) {
 			Upload_Links::release( $link_id );
 			self::log( $row, 'error', $media->get_error_code() );
-			return self::retry( 500, __( 'The image could not be saved. Try again.', 'md3-wp-mcp' ) );
+			return self::retry( 500, __( 'The image could not be saved. Try again.', 'md3-ai-mcp' ) );
 		}
 
 		Upload_Links::complete( $link_id, (int) $media['id'] );
@@ -281,7 +281,7 @@ final class Upload_Page {
 
 	private static function too_large(): string {
 		/* translators: %s: maximum file size, such as "10 MB". */
-		return sprintf( __( 'The file is larger than %s.', 'md3-wp-mcp' ), size_format( self::max_bytes() ) );
+		return sprintf( __( 'The file is larger than %s.', 'md3-ai-mcp' ), size_format( self::max_bytes() ) );
 	}
 
 	/**
@@ -355,7 +355,7 @@ final class Upload_Page {
 			header( 'Referrer-Policy: no-referrer' );
 			wp_die(
 				$result->get_error_message(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-				esc_html__( 'MD3 WP MCP', 'md3-wp-mcp' ),
+				esc_html__( 'MD3 AI MCP', 'md3-ai-mcp' ),
 				[ 'response' => (int) ( $result->get_error_data()['status'] ?? 400 ) ]
 			);
 		}
@@ -363,7 +363,7 @@ final class Upload_Page {
 		$headers = $result->get_headers();
 		if ( 303 === $result->get_status() ) {
 			header( 'Referrer-Policy: no-referrer' );
-			wp_safe_redirect( $headers['Location'], 303, 'MD3 WP MCP' );
+			wp_safe_redirect( $headers['Location'], 303, 'MD3 AI MCP' );
 			exit;
 		}
 

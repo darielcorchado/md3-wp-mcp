@@ -15,11 +15,11 @@ final class List_Media extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'List media', 'md3-wp-mcp' );
+		return __( 'List media', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Lists images in the media library, newest first, searching the title, caption, description and file name. Use it to reuse an existing image (for example with set-featured-image) instead of uploading it again. Use missing_alt to find images that still need alt text.', 'md3-wp-mcp' );
+		return __( 'Lists images in the media library, newest first, searching the title, caption, description and file name. Use it to reuse an existing image (for example with set-featured-image) instead of uploading it again. Use missing_alt to find images that still need alt text.', 'md3-ai-mcp' );
 	}
 
 	public function input_schema(): array {
@@ -50,7 +50,7 @@ final class List_Media extends Ability {
 	public function execute( array $input ): array|\WP_Error {
 		// Editors see the whole media library in wp-admin with this capability.
 		if ( ! current_user_can( 'upload_files' ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to see the media library.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to see the media library.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$page     = max( 1, (int) ( $input['page'] ?? 1 ) );

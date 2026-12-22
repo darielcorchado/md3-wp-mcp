@@ -12,11 +12,11 @@ final class Publish_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Publish content', 'md3-wp-mcp' );
+		return __( 'Publish content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Publishes a post or page now, or schedules it with a date. A date without a UTC offset is read in the site time zone; a past date publishes immediately with that date.', 'md3-wp-mcp' );
+		return __( 'Publishes a post or page now, or schedules it with a date. A date without a UTC offset is read in the site time zone; a past date publishes immediately with that date.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -54,10 +54,10 @@ final class Publish_Content extends Ability {
 		}
 		$type = get_post_type_object( $post->post_type );
 		if ( ! $type || ! current_user_can( 'edit_post', $post->ID ) || ! current_user_can( $type->cap->publish_posts ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to publish this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to publish this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		if ( 'trash' === $post->post_status ) {
-			return new \WP_Error( 'md3_mcp_trashed', __( 'Restore this content before publishing it.', 'md3-wp-mcp' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'md3_mcp_trashed', __( 'Restore this content before publishing it.', 'md3-ai-mcp' ), [ 'status' => 409 ] );
 		}
 
 		$now  = new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) );
@@ -65,7 +65,7 @@ final class Publish_Content extends Ability {
 		if ( isset( $input['date'] ) && '' !== $input['date'] ) {
 			$date = self::parse_date( (string) $input['date'] );
 			if ( ! $date ) {
-				return new \WP_Error( 'md3_mcp_bad_date', __( 'date must be ISO 8601 or "Y-m-d H:i".', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+				return new \WP_Error( 'md3_mcp_bad_date', __( 'date must be ISO 8601 or "Y-m-d H:i".', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 			}
 		} elseif ( 'future' !== $post->post_status && ! self::has_future_date( $post, $now ) ) {
 			// Publish now without touching a past date the post already has.

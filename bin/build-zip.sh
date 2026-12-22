@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds an installable release zip for md3-wp-mcp.
+# Builds an installable release zip for md3-ai-mcp.
 #
 # Stages the plugin (rsync against .distignore) in a temp directory outside the
 # repo, installs production-only Composer dependencies there, then zips it.
 # Usage: bin/build-zip.sh [--stage-only <dir>]
-#   --stage-only <dir>  leave the staged plugin in <dir>/md3-wp-mcp, no zip.
+#   --stage-only <dir>  leave the staged plugin in <dir>/md3-ai-mcp, no zip.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,9 +21,9 @@ if [ "${1:-}" = "--stage-only" ]; then
 	STAGE_ONLY="$(cd "$STAGE_ONLY" && pwd)"
 fi
 
-VERSION=$(grep -m1 "Version:" md3-wp-mcp.php | sed 's/.*Version: *//' | tr -d '[:space:]')
+VERSION=$(grep -m1 "Version:" md3-ai-mcp.php | sed 's/.*Version: *//' | tr -d '[:space:]')
 if [ -z "$VERSION" ]; then
-	echo "Could not read Version from md3-wp-mcp.php" >&2
+	echo "Could not read Version from md3-ai-mcp.php" >&2
 	exit 1
 fi
 
@@ -34,7 +34,7 @@ else
 	trap 'rm -rf "$BUILD_DIR"' EXIT
 fi
 
-STAGE_DIR="${BUILD_DIR}/md3-wp-mcp"
+STAGE_DIR="${BUILD_DIR}/md3-ai-mcp"
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR"
 
@@ -45,13 +45,13 @@ cp composer.json composer.lock "$STAGE_DIR/"
 rm -f "$STAGE_DIR/composer.json" "$STAGE_DIR/composer.lock"
 
 if [ -n "$STAGE_ONLY" ]; then
-	echo "Staged md3-wp-mcp ${VERSION} in ${STAGE_DIR}"
+	echo "Staged md3-ai-mcp ${VERSION} in ${STAGE_DIR}"
 	exit 0
 fi
 
-ZIP_NAME="md3-wp-mcp-${VERSION}.zip"
+ZIP_NAME="md3-ai-mcp-${VERSION}.zip"
 ZIP_PATH="${REPO_ROOT}/${ZIP_NAME}"
 rm -f "$ZIP_PATH"
-( cd "$BUILD_DIR" && zip -qr "$ZIP_PATH" md3-wp-mcp )
+( cd "$BUILD_DIR" && zip -qr "$ZIP_PATH" md3-ai-mcp )
 
 echo "Built ${ZIP_NAME}"

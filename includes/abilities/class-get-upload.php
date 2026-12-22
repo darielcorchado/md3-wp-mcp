@@ -16,11 +16,11 @@ final class Get_Upload extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Get upload', 'md3-wp-mcp' );
+		return __( 'Get upload', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Returns the status of an upload link from create-upload-link: waiting, uploaded or expired. Once uploaded, it returns the image (media ID, URL, size and alt text), ready for set-featured-image or the content.', 'md3-wp-mcp' );
+		return __( 'Returns the status of an upload link from create-upload-link: waiting, uploaded or expired. Once uploaded, it returns the image (media ID, URL, size and alt text), ready for set-featured-image or the content.', 'md3-ai-mcp' );
 	}
 
 	public function input_schema(): array {
@@ -42,7 +42,7 @@ final class Get_Upload extends Ability {
 		$identity = Request_Context::get();
 		$row      = $identity ? Upload_Links::find_for_connection( (string) $input['upload_id'], $identity->client_id, $identity->user_id ) : null;
 		if ( ! $row ) {
-			return new \WP_Error( 'md3_mcp_not_found', __( 'Upload link not found. Links are kept for a day after they expire.', 'md3-wp-mcp' ), [ 'status' => 404 ] );
+			return new \WP_Error( 'md3_mcp_not_found', __( 'Upload link not found. Links are kept for a day after they expire.', 'md3-ai-mcp' ), [ 'status' => 404 ] );
 		}
 
 		$result = [

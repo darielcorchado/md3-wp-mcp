@@ -2,38 +2,39 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MD3 WP MCP 0.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/app\n"
+"Project-Id-Version: MD3 AI MCP 0.3.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/md3-ai-mcp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-21T14:29:03+00:00\n"
+"POT-Creation-Date: 2026-12-21T22:54:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: md3-wp-mcp\n"
+"X-Domain: md3-ai-mcp\n"
 
 #. Plugin Name of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 #: includes/abilities/class-registry.php:67
+#: includes/class-plugin.php:74
 #: includes/oauth/class-authorize.php:445
 #: includes/uploads/class-upload-page.php:358
-msgid "MD3 WP MCP"
+msgid "MD3 AI MCP"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid "https://www.md3digitalsolutions.com"
 msgstr ""
 
 #. Description of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid "A content-only MCP server for WordPress with its own OAuth 2.1 server, so AI assistants can read, draft and publish posts and pages without ever touching code, users or settings."
 msgstr ""
 
 #. Author of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid "Dariel Corchado"
 msgstr ""
 
@@ -1021,6 +1022,10 @@ msgstr ""
 msgid "Move content to the trash"
 msgstr ""
 
+#: includes/class-plugin.php:73
+msgid "MD3 WP MCP is the previous version of MD3 AI MCP. Deleting it here would run its uninstall, which removes the connections, keys and settings MD3 AI MCP uses. Remove its folder, wp-content/plugins/md3-wp-mcp/, with Git, SFTP or your host's file manager instead."
+msgstr ""
+
 #: includes/mcp/class-server.php:71
 msgid "Authentication is required."
 msgstr ""
@@ -1073,7 +1078,7 @@ msgid "This connection request is not valid. Start connecting again from your AI
 msgstr ""
 
 #: includes/oauth/class-authorize.php:227
-msgid "No MCP user is set up yet. An administrator must choose the MCP user in Settings > MD3 WP MCP."
+msgid "No MCP user is set up yet. An administrator must choose the MCP user in Settings > MD3 AI MCP."
 msgstr ""
 
 #. translators: %s: login name of the MCP user.
@@ -1214,6 +1219,6 @@ msgstr ""
 msgid "The file is larger than %s."
 msgstr ""
 
-#: md3-wp-mcp.php:51
-msgid "MD3 WP MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the Abilities API), or the plugin's vendor folder is missing: install the release build. The plugin is inactive until the requirements are met."
+#: md3-ai-mcp.php:51
+msgid "MD3 AI MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the Abilities API), or the plugin's vendor folder is missing: install the release build. The plugin is inactive until the requirements are met."
 msgstr ""

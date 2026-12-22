@@ -25,14 +25,14 @@ final class Profile_Connections {
 
 		$connections = Tokens::connections( (int) $user->ID );
 
-		echo '<h2>' . esc_html__( 'AI connections', 'md3-wp-mcp' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'AI connections', 'md3-ai-mcp' ) . '</h2>';
 		if ( ! $connections ) {
-			echo '<p>' . esc_html__( 'No AI client is connected to this account.', 'md3-wp-mcp' ) . '</p>';
+			echo '<p>' . esc_html__( 'No AI client is connected to this account.', 'md3-ai-mcp' ) . '</p>';
 			return;
 		}
 
 		echo '<table class="widefat striped" style="max-width:800px"><thead><tr>';
-		foreach ( [ __( 'Client', 'md3-wp-mcp' ), __( 'Access', 'md3-wp-mcp' ), __( 'Last used', 'md3-wp-mcp' ), '' ] as $heading ) {
+		foreach ( [ __( 'Client', 'md3-ai-mcp' ), __( 'Access', 'md3-ai-mcp' ), __( 'Last used', 'md3-ai-mcp' ), '' ] as $heading ) {
 			echo '<th>' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -54,7 +54,7 @@ final class Profile_Connections {
 			echo '<tr><td>' . esc_html( $connection['client_name'] ) . '</td>';
 			echo '<td>' . esc_html( implode( ', ', $connection['scopes'] ) ) . '</td>';
 			echo '<td>' . esc_html( Settings_Page::format_time( $connection['last_used_at'] ) ) . '</td>';
-			echo '<td><a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Revoke', 'md3-wp-mcp' ) . '</a></td></tr>';
+			echo '<td><a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Revoke', 'md3-ai-mcp' ) . '</a></td></tr>';
 		}
 		echo '</tbody></table>';
 	}

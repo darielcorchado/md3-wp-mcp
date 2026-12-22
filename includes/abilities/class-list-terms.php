@@ -10,11 +10,11 @@ final class List_Terms extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'List terms', 'md3-wp-mcp' );
+		return __( 'List terms', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Lists the terms (categories, tags, ...) of a taxonomy used by the enabled content types.', 'md3-wp-mcp' );
+		return __( 'Lists the terms (categories, tags, ...) of a taxonomy used by the enabled content types.', 'md3-ai-mcp' );
 	}
 
 	public function input_schema(): array {
@@ -42,7 +42,7 @@ final class List_Terms extends Ability {
 	public function execute( array $input ): array|\WP_Error {
 		$taxonomy = (string) $input['taxonomy'];
 		if ( ! in_array( $taxonomy, Content_Formatter::allowed_taxonomies(), true ) ) {
-			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Unknown taxonomy for the enabled content types.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Unknown taxonomy for the enabled content types.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		$args = [

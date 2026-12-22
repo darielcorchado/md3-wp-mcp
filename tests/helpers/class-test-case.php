@@ -88,7 +88,7 @@ abstract class Test_Case extends WP_UnitTestCase {
 		// tokens stay under the registration rate limit (30 per IP per minute).
 		$_SERVER['REMOTE_ADDR'] = '2001:db8:7::' . dechex( ++self::$token_ip_counter );
 
-		$register = new \WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/register' );
+		$register = new \WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/register' );
 		$register->set_header( 'Content-Type', 'application/json' );
 		$register->set_body( wp_json_encode( [ 'client_name' => 'phpunit', 'redirect_uris' => [ $redirect_uri ] ] ) );
 		$registered = rest_get_server()->dispatch( $register );
@@ -111,7 +111,7 @@ abstract class Test_Case extends WP_UnitTestCase {
 		parse_str( (string) wp_parse_url( $redirect, PHP_URL_QUERY ), $params );
 		$this->assertArrayHasKey( 'code', $params, 'authorization code' );
 
-		$token = new \WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/token' );
+		$token = new \WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/token' );
 		$token->set_header( 'Content-Type', 'application/x-www-form-urlencoded' );
 		$token->set_body_params(
 			[
@@ -185,7 +185,7 @@ abstract class Test_Case extends WP_UnitTestCase {
 	 * @return mixed Ability result or WP_Error.
 	 */
 	protected function run_ability( string $short_name, array $input ) {
-		return wp_get_ability( 'md3-wp-mcp/' . $short_name )->execute( $input );
+		return wp_get_ability( 'md3-ai-mcp/' . $short_name )->execute( $input );
 	}
 
 	/**
@@ -195,7 +195,7 @@ abstract class Test_Case extends WP_UnitTestCase {
 	 *
 	 * @param array<string,mixed> $params Method params.
 	 */
-	protected function mcp_call( string $method, array $params = [], string $route = '/md3-wp-mcp/mcp' ): \WP_REST_Response {
+	protected function mcp_call( string $method, array $params = [], string $route = '/md3-ai-mcp/mcp' ): \WP_REST_Response {
 		if ( ! isset( $this->mcp_sessions[ $route ] ) ) {
 			$init = $this->mcp_post(
 				$route,

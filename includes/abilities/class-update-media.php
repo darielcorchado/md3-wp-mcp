@@ -25,11 +25,11 @@ final class Update_Media extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Update media', 'md3-wp-mcp' );
+		return __( 'Update media', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Changes the alt text, title, caption or description of an image in the media library. Only the fields sent change; an empty string clears one. Images already placed in post content keep their own alt text and caption: change those with update-content. Changing the featured image of, or an image attached to, published, scheduled or private content needs the publish scope.', 'md3-wp-mcp' );
+		return __( 'Changes the alt text, title, caption or description of an image in the media library. Only the fields sent change; an empty string clears one. Images already placed in post content keep their own alt text and caption: change those with update-content. Changing the featured image of, or an image attached to, published, scheduled or private content needs the publish scope.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -100,10 +100,10 @@ final class Update_Media extends Ability {
 	public function execute( array $input ): array|\WP_Error {
 		$id = (int) $input['id'];
 		if ( 'attachment' !== get_post_type( $id ) || ! wp_attachment_is_image( $id ) ) {
-			return new \WP_Error( 'md3_mcp_not_found', __( 'Image not found in the media library.', 'md3-wp-mcp' ), [ 'status' => 404 ] );
+			return new \WP_Error( 'md3_mcp_not_found', __( 'Image not found in the media library.', 'md3-ai-mcp' ), [ 'status' => 404 ] );
 		}
 		if ( ! current_user_can( 'edit_post', $id ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this image.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this image.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$changes = [];
@@ -113,7 +113,7 @@ final class Update_Media extends Ability {
 			}
 		}
 		if ( ! $changes ) {
-			return new \WP_Error( 'md3_mcp_no_changes', __( 'Send at least one of alt, title, caption or description.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_no_changes', __( 'Send at least one of alt, title, caption or description.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		if ( array_key_exists( self::FIELDS['alt'], $changes ) ) {

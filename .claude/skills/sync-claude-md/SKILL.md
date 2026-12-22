@@ -1,6 +1,6 @@
 ---
 name: sync-claude-md
-description: Use when CLAUDE.md in the md3-wp-mcp plugin may no longer match the code - after adding or renaming a tool, class, folder, table, option, filter, test helper or bin script, after changing OAuth, the bearer guard, permissions or the release steps, before opening a pull request, or when asked to update, refresh or sync CLAUDE.md.
+description: Use when CLAUDE.md in the MD3 AI MCP plugin (md3-ai-mcp) may no longer match the code - after adding or renaming a tool, class, folder, table, option, filter, test helper or bin script, after changing OAuth, the bearer guard, permissions or the release steps, before opening a pull request, or when asked to update, refresh or sync CLAUDE.md.
 ---
 
 # Sync CLAUDE.md
@@ -35,7 +35,7 @@ CLAUDE.md is a map of the plugin for the next session. A wrong map is worse than
 | `includes/admin/` | Layout |
 | `tests/helpers/`, `phpunit.xml.dist`, `bin/`, `docker-compose.test.yml` | Commands; Conventions (test helpers) |
 | `composer.json` | Commands; Conventions (PHP version, autoload) |
-| `md3-wp-mcp.php` | Layout; Conventions (release); intro (author) |
+| `md3-ai-mcp.php` | Layout; Conventions (release); intro (author) |
 | `docs/design.md` decisions | Rules that must not break |
 
 ## What CLAUDE.md is
