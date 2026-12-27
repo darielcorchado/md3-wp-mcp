@@ -30,7 +30,7 @@ includes/
   class-plugin.php      boot(): schema upgrade, abilities, MCP server, OAuth, upload page, cleanup cron, admin
   class-schema.php      Tables {prefix}md3_mcp_{clients,auth_codes,access_tokens,refresh_tokens,log,uploads}; DB_VERSION
   class-settings.php    Options md3_wp_mcp_{post_types,default_author,security} with defaults
-  class-content-sanitizer.php  kses + block checks for every write
+  class-content-sanitizer.php  wp_kses_post for every write (keeps block comments; blocks are not validated)
   class-rate-limiter.php, class-audit-log.php, class-cleanup.php
   abilities/            One class per MCP tool, extends Ability; Registry lists them.
                         Content_Writer (shared create/update, Brevo opt-out) and Content_Formatter (output);

@@ -54,7 +54,7 @@ The MCP tools cannot change the plugin's own settings either.
 | | Value | To check before building |
 |---|---|---|
 | WordPress | 6.9 or later (Abilities API in core) | `scripts/wp.sh --live core version` |
-| PHP | 8.1 or later (`league/oauth2-server` 9.x) | `scripts/wp.sh --live eval 'echo PHP_VERSION;'` |
+| PHP | 8.2 or later (`Requires PHP` in the plugin header, the `composer.json` platform and the requirement check) | `scripts/wp.sh --live eval 'echo PHP_VERSION;'` |
 | HTTPS | Required. HTTP is only allowed when `wp_get_environment_type()` is `local`. | Live and staging already use HTTPS |
 | Server | The `Authorization` header must reach PHP, and `/.well-known/…` plus `/wp-json/…` must not be page-cached | Test on GridPane staging in the first milestone |
 
@@ -93,33 +93,52 @@ md3-wp-mcp/                     (repository root = plugin root, installed as md3
 ├── bin/test.sh                 Runs PHPUnit in docker-compose.test.yml
 ├── docker-compose.test.yml     PHP 8.2 + MySQL 8 for the test suite
 ├── .distignore / .gitignore
-├── docs/                       design.md, implementation-plan.md
+├── docs/                       design.md, implementation-plan.md, development.md, troubleshooting.md
 ├── README.md / CHANGELOG.md
-├── uninstall.php               Drops tables and options
+├── uninstall.php               Drops tables, options and transients, clears the cron
 ├── includes/
-│   ├── class-plugin.php        Wiring: hooks, activation and schema
-│   ├── class-settings.php      Options access with defaults (post types, security flags)
-│   ├── admin/
-│   │   ├── class-settings-page.php     Settings > MD3 AI MCP (tabs)
-│   │   ├── class-connections-page.php
-│   │   └── class-log-page.php
+│   ├── class-plugin.php        boot(): schema upgrade, abilities, MCP server, OAuth, upload page, cleanup cron, admin
+│   ├── class-schema.php        The six md3_mcp_* tables and DB_VERSION
+│   ├── class-settings.php      Options with defaults (post types, default author, security)
+│   ├── class-content-sanitizer.php     wp_kses_post for every write (keeps block comments; blocks are not validated)
+│   ├── class-rate-limiter.php
+│   ├── class-audit-log.php
+│   ├── class-cleanup.php       Daily cron: expired codes, tokens, uploads and old log rows
+│   ├── abilities/              One file per tool (see section 5), plus:
+│   │   ├── class-ability.php           Base class: registration, scope and permission checks
+│   │   ├── class-registry.php          Registers the category and every ability
+│   │   ├── class-content-writer.php    Shared create/update, Brevo opt-out
+│   │   └── class-content-formatter.php Output of posts (summary and full) and media
+│   ├── auth/
+│   │   ├── class-identity.php          The token's user, client and scopes
+│   │   ├── class-request-context.php   Identity for the current request
+│   │   └── class-scopes.php
 │   ├── mcp/
 │   │   ├── class-server.php            Creates the MCP server, transport permission
-│   │   └── class-abilities.php         Registers category and abilities
-│   ├── abilities/                      One file per tool (see section 5)
+│   │   └── class-error-handler.php
 │   ├── oauth/
 │   │   ├── class-oauth.php             Wires the endpoints, keys and tables
-│   │   ├── class-discovery.php         /.well-known documents
-│   │   ├── class-registration.php      DCR (RFC 7591) and CIMD lookup
+│   │   ├── class-discovery.php         /.well-known documents and their static-file form
+│   │   ├── class-registration.php      DCR (RFC 7591)
+│   │   ├── class-cimd.php              Client ID metadata documents
+│   │   ├── class-redirect-uri-policy.php
 │   │   ├── class-authorize.php         /md3-mcp/authorize and consent screen
 │   │   ├── class-token-endpoint.php    token and revoke
 │   │   ├── class-bearer-guard.php      determine_current_user and route checks
-│   │   ├── class-keys.php
+│   │   ├── class-server-factory.php    league authorization and resource servers
+│   │   ├── class-psr7-bridge.php       WP_REST_Request ⇄ PSR-7
+│   │   ├── class-keys.php, class-tokens.php
 │   │   ├── repositories/               League repository interfaces, backed by $wpdb
 │   │   └── entities/
-│   ├── class-content-sanitizer.php     kses and block checks used by every write
-│   ├── class-rate-limiter.php
-│   └── class-audit-log.php
+│   ├── admin/
+│   │   ├── class-settings-page.php     Settings > MD3 AI MCP: Content, Security, Connections, Log and Connect tabs
+│   │   ├── class-diagnostics.php       Server checks (discovery documents, Authorization header)
+│   │   ├── class-discovery-files.php   Static discovery files as an in-memory ZIP, admin-only
+│   │   ├── class-profile-connections.php  The MCP user's connections on its profile page
+│   │   └── views/                      Tabs, consent screen, upload page, discovery-files page
+│   └── uploads/
+│       ├── class-upload-links.php      One-time upload links, hashed tokens
+│       └── class-upload-page.php       /md3-mcp/upload/<token>
 ├── languages/                  md3-ai-mcp.pot, es_ES
 └── tests/
 ```
@@ -333,7 +352,7 @@ The **permission check** for every ability requires:
 **The same safety rules apply to every write:**
 
 - Content and excerpt always go through **`wp_kses_post`**, even when the user has `unfiltered_html`, so no `<script>`, `<iframe>` or event attributes. Block comments are kept.
-- Content is checked to parse as blocks (`parse_blocks`). Unknown block names are allowed, because they come from installed plugins.
+- Content is not parsed or validated as blocks. Block markup is stored as sent, after `wp_kses_post` (which keeps block comments), so blocks from any installed plugin work.
 - Post meta is limited to an allowlist (the three Rank Math fields). There is no general meta input.
 - The author comes only from the "Author for new content" setting. Tools have no `author` input.
 - `comment_status`, `post_password` and sticky are **not** offered in v1.

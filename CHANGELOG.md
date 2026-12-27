@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Renamed to MD3 AI MCP** (`md3-ai-mcp`), so the name carries no trademarked term before the WordPress.org submission. The plugin folder, main file (`md3-ai-mcp.php`), text domain, MCP URL (`/wp-json/md3-ai-mcp/mcp`), OAuth routes (`/wp-json/md3-ai-mcp/v1/oauth/…`), tool names (`md3-ai-mcp/<tool>`) and settings page (`Settings → MD3 AI MCP`) all change. Settings, connections, OAuth keys and the log are kept. Every AI client has to reconnect with the new URL, and firewall exceptions for the old paths need updating: see "Upgrading from MD3 WP MCP" in the README. Never delete the old copy from the Plugins screen; its uninstall drops the tables. While MD3 AI MCP is active it refuses that deletion (from wp-admin or WP-CLI).
+- **Renamed to MD3 AI MCP** (`md3-ai-mcp`), so the name carries no trademarked term before the WordPress.org submission. The plugin folder, main file (`md3-ai-mcp.php`), text domain, MCP URL (`/wp-json/md3-ai-mcp/mcp`), OAuth routes (`/wp-json/md3-ai-mcp/v1/oauth/…`), tool names (`md3-ai-mcp/<tool>`) and settings page (`Settings → MD3 AI MCP`) all change. Settings, connections, OAuth keys and the log are kept. Every AI client has to reconnect with the new URL, and firewall exceptions for the old paths need updating (see docs/troubleshooting.md). Never delete the old copy from the Plugins screen; its uninstall drops the tables. While MD3 AI MCP is active it refuses that deletion (from wp-admin or WP-CLI).
 
 ## 0.3.1 - 2026-11-21
 

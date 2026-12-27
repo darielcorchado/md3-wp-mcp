@@ -18,16 +18,6 @@ Polylang and Rank Math are optional. The translation tool only appears when Poly
 2. Activate **MD3 AI MCP** under **Plugins**.
 3. Go to **Settings → MD3 AI MCP** and follow [Setup](#setup).
 
-### Upgrading from MD3 WP MCP
-
-The plugin was called MD3 WP MCP (`md3-wp-mcp`) up to version 0.3.1. It now installs into `wp-content/plugins/md3-ai-mcp/`, and the MCP URL is `/wp-json/md3-ai-mcp/mcp`. Your settings, connections, OAuth keys and log are kept.
-
-1. Put the new copy in `wp-content/plugins/md3-ai-mcp/` (`bin/sync-to-site.sh` does it), and remove `wp-content/plugins/md3-wp-mcp/` with Git, SFTP or your host's file manager. **Don't delete the old copy from the Plugins screen**: that runs its uninstall, which drops the plugin's tables and its OAuth keys. While MD3 AI MCP is active it refuses that deletion, but if the new copy isn't active yet nothing stops it.
-2. Activate **MD3 AI MCP** under **Plugins**.
-3. If you allowed the old paths in a firewall (GridPane 7G, Cloudflare, Wordfence, ModSecurity, Sucuri), change every `md3-wp-mcp` in those rules to `md3-ai-mcp`. See [docs/troubleshooting.md](docs/troubleshooting.md).
-4. If you serve the discovery documents as static files, run **Diagnostics**, upload the new files, and delete `.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/`.
-5. Reconnect every AI client with the new MCP URL. Tokens issued for the old URL don't work on the new one.
-
 ## Setup
 
 ### 1. Create the MCP user

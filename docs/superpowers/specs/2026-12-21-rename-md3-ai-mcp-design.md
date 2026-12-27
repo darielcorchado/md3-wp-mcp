@@ -60,7 +60,7 @@ Kept on purpose: `Diagnostics::GUIDE_URL` still points at the GitHub repository 
 
 In the `md3digitalsolutions` repo, the same PR that syncs the renamed build also changes `md3-wp-mcp` to `md3-ai-mcp` in `scripts/test.sh` (lint path and `wp plugin activate`), `docker-compose.test.yml` (plugin mount), `CLAUDE.md`, `README.md` and `docs/2026-12-20-pr-tests.md`. Otherwise its PR check fails.
 
-The README's upgrade note and the CHANGELOG say this.
+The CHANGELOG says this. The README has no upgrade section: Dariel removed it on 2026-12-26 and keeps the steps privately.
 
 ## Testing
 
