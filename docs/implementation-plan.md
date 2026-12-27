@@ -1,5 +1,7 @@
 # MD3 WP MCP Implementation Plan
 
+> History (MD3-30): this is the original build plan. The plugin was renamed MD3 AI MCP (`md3-ai-mcp`) in MD3-56; the names below are the ones it had then. The current design is in [design.md](design.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A standalone WordPress plugin, MD3 WP MCP, in its own repository `md3-wp-mcp`, set up like `md3-google-reviews`. It exposes content-only MCP tools (posts, pages and allowed public post types) on `/wp-json/md3-wp-mcp/mcp`, protected by a built-in OAuth 2.1 server. Claude, ChatGPT, Gemini and Muse can then manage content without any access to code or configuration.

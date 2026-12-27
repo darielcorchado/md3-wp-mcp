@@ -12,11 +12,11 @@ final class Update_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Update content', 'md3-wp-mcp' );
+		return __( 'Update content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Updates the given fields of a post or page. Changing live content needs the publish scope.', 'md3-wp-mcp' );
+		return __( 'Updates the given fields of a post or page. Changing live content needs the publish scope.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -58,10 +58,10 @@ final class Update_Content extends Ability {
 		}
 		// Restoring needs restore-content (and its scope), not a status change.
 		if ( 'trash' === $post->post_status ) {
-			return new \WP_Error( 'md3_mcp_trashed', __( 'Restore this content before editing it.', 'md3-wp-mcp' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'md3_mcp_trashed', __( 'Restore this content before editing it.', 'md3-ai-mcp' ), [ 'status' => 409 ] );
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		unset( $input['id'] );

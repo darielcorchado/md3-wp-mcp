@@ -19,7 +19,7 @@ require_once $wp_phpunit_dir . '/includes/functions.php';
 tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $plugin_root ) {
-		require $plugin_root . '/md3-wp-mcp.php';
+		require $plugin_root . '/md3-ai-mcp.php';
 
 		$polylang_fakes = __DIR__ . '/helpers/polylang-fakes.php';
 		if ( file_exists( $polylang_fakes ) && ! function_exists( 'pll_set_post_language' ) ) {

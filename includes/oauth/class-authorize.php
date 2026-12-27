@@ -92,10 +92,10 @@ final class Authorize {
 	 */
 	public static function handle( string $method, array $query, array $post ) {
 		if ( ! OAuth::transport_allowed() ) {
-			return self::error( 403, esc_html__( 'Connecting an AI client requires HTTPS.', 'md3-wp-mcp' ) );
+			return self::error( 403, esc_html__( 'Connecting an AI client requires HTTPS.', 'md3-ai-mcp' ) );
 		}
 		if ( ! Rate_Limiter::hit( 'authorize', Plugin::client_ip_hash(), self::RATE_LIMIT, self::RATE_WINDOW ) ) {
-			return self::error( 429, esc_html__( 'Too many requests. Wait a minute and try again.', 'md3-wp-mcp' ) );
+			return self::error( 429, esc_html__( 'Too many requests. Wait a minute and try again.', 'md3-ai-mcp' ) );
 		}
 
 		$method = strtoupper( $method );
@@ -103,7 +103,7 @@ final class Authorize {
 			return self::decide( $post );
 		}
 		if ( 'GET' !== $method ) {
-			return self::error( 405, esc_html__( 'Method not allowed.', 'md3-wp-mcp' ) );
+			return self::error( 405, esc_html__( 'Method not allowed.', 'md3-ai-mcp' ) );
 		}
 
 		return self::consent( $query );
@@ -123,7 +123,7 @@ final class Authorize {
 		$query = self::oauth_parameters( $query );
 		foreach ( $query as $value ) {
 			if ( ! is_string( $value ) ) {
-				return new \WP_Error( 'invalid_request', __( 'Each parameter must have a single value.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_request', __( 'Each parameter must have a single value.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 			}
 		}
 
@@ -133,17 +133,17 @@ final class Authorize {
 			$message = trim( $e->getMessage() . ' ' . (string) $e->getHint() );
 			return new \WP_Error( $e->getErrorType(), $message, [ 'status' => 400 ] );
 		} catch ( \Throwable $e ) {
-			return new \WP_Error( 'server_error', __( 'The request could not be checked.', 'md3-wp-mcp' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'server_error', __( 'The request could not be checked.', 'md3-ai-mcp' ), [ 'status' => 500 ] );
 		}
 
 		if ( 'S256' !== $auth->getCodeChallengeMethod() ) {
-			return new \WP_Error( 'invalid_request', __( 'Code challenge method must be S256.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'invalid_request', __( 'Code challenge method must be S256.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		$resource = $query['resource'] ?? '';
 		$expected = untrailingslashit( OAuth::resource_url() );
 		if ( '' !== $resource && $expected !== $resource && $expected . '/' !== $resource ) {
-			return new \WP_Error( 'invalid_target', __( 'This server only issues tokens for its MCP endpoint.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'invalid_target', __( 'This server only issues tokens for its MCP endpoint.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		return $auth;
@@ -201,7 +201,7 @@ final class Authorize {
 	}
 
 	private static function server_error(): \WP_Error {
-		return new \WP_Error( 'server_error', __( 'The authorization could not be completed.', 'md3-wp-mcp' ), [ 'status' => 500 ] );
+		return new \WP_Error( 'server_error', __( 'The authorization could not be completed.', 'md3-ai-mcp' ), [ 'status' => 500 ] );
 	}
 
 	/**
@@ -216,7 +216,7 @@ final class Authorize {
 		if ( is_wp_error( $auth ) ) {
 			return self::error(
 				(int) ( $auth->get_error_data()['status'] ?? 400 ),
-				esc_html__( 'This connection request is not valid. Start connecting again from your AI app.', 'md3-wp-mcp' ) . '<br><code>' . esc_html( $auth->get_error_code() . ': ' . $auth->get_error_message() ) . '</code>'
+				esc_html__( 'This connection request is not valid. Start connecting again from your AI app.', 'md3-ai-mcp' ) . '<br><code>' . esc_html( $auth->get_error_code() . ': ' . $auth->get_error_message() ) . '</code>'
 			);
 		}
 
@@ -224,7 +224,7 @@ final class Authorize {
 
 		$mcp_user_id = Settings::mcp_user_id();
 		if ( 0 === $mcp_user_id ) {
-			return self::error( 503, esc_html__( 'No MCP user is set up yet. An administrator must choose the MCP user in Settings > MD3 WP MCP.', 'md3-wp-mcp' ) );
+			return self::error( 503, esc_html__( 'No MCP user is set up yet. An administrator must choose the MCP user in Settings > MD3 AI MCP.', 'md3-ai-mcp' ) );
 		}
 
 		$user = wp_get_current_user();
@@ -235,9 +235,9 @@ final class Authorize {
 				403,
 				sprintf(
 					/* translators: %s: login name of the MCP user. */
-					esc_html__( 'Only the MCP user can approve connections. Sign in as %s to connect.', 'md3-wp-mcp' ),
+					esc_html__( 'Only the MCP user can approve connections. Sign in as %s to connect.', 'md3-ai-mcp' ),
 					'<strong>' . esc_html( $login ) . '</strong>'
-				) . ' <a href="' . esc_url( wp_logout_url( $self ) ) . '">' . esc_html__( 'Log out and sign in as that user', 'md3-wp-mcp' ) . '</a>'
+				) . ' <a href="' . esc_url( wp_logout_url( $self ) ) . '">' . esc_html__( 'Log out and sign in as that user', 'md3-ai-mcp' ) . '</a>'
 			);
 		}
 
@@ -261,7 +261,7 @@ final class Authorize {
 	 * @return \WP_HTTP_Response|\WP_Error
 	 */
 	private static function decide( array $post ) {
-		$expired = esc_html__( 'This approval page has expired. Start connecting again from your AI app.', 'md3-wp-mcp' );
+		$expired = esc_html__( 'This approval page has expired. Start connecting again from your AI app.', 'md3-ai-mcp' );
 
 		$token = $post['md3_mcp_token'] ?? '';
 		if ( ! is_user_logged_in() || ! is_string( $token ) || ! preg_match( '/^[A-Za-z0-9]{32}$/', $token ) ) {
@@ -442,7 +442,7 @@ final class Authorize {
 			header( 'Referrer-Policy: no-referrer' );
 			wp_die(
 				$result->get_error_message(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-				esc_html__( 'MD3 WP MCP', 'md3-wp-mcp' ),
+				esc_html__( 'MD3 AI MCP', 'md3-ai-mcp' ),
 				[ 'response' => (int) ( $result->get_error_data()['status'] ?? 400 ) ]
 			);
 		}
@@ -450,7 +450,7 @@ final class Authorize {
 		$headers = $result->get_headers();
 		if ( 302 === $result->get_status() ) {
 			header( 'Referrer-Policy: no-referrer' );
-			wp_redirect( $headers['Location'], 302, 'MD3 WP MCP' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the client's validated redirect URI.
+			wp_redirect( $headers['Location'], 302, 'MD3 AI MCP' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the client's validated redirect URI.
 			exit;
 		}
 

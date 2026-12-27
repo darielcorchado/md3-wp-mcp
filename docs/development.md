@@ -1,6 +1,6 @@
 # Development
 
-How to change MD3 WP MCP, test the change and ship it. For what the plugin does and why, see [design.md](design.md).
+How to change MD3 AI MCP, test the change and ship it. For what the plugin does and why, see [design.md](design.md).
 
 ## Setup (once)
 
@@ -78,6 +78,7 @@ The tests are PHPUnit integration tests against a real WordPress and a real MySQ
 | `test-mcp-server.php` | The MCP server and its transport permission |
 | `test-settings.php`, `test-admin.php`, `test-activation.php` | Settings, admin screens, activation and schema |
 | `test-shared-services.php` | Scopes, request context, sanitizer, rate limiter, client IP |
+| `test-rename.php` | The public name `md3-ai-mcp`: routes, abilities, discovery names, admin page |
 | `test-i18n.php` | The Spanish translation loads |
 
 Each class extends `Test_Case` ([tests/helpers/class-test-case.php](../tests/helpers/class-test-case.php)), which gives you the WordPress factories plus:
@@ -97,7 +98,7 @@ public function test_editor_cannot_trash_without_delete_scope() {
 	$this->as_mcp_user( [ 'content:read', 'content:write' ] );
 	$post = self::factory()->post->create();
 
-	$result = wp_get_ability( 'md3-wp-mcp/trash-content' )->check_permissions( [ 'id' => $post ] );
+	$result = wp_get_ability( 'md3-ai-mcp/trash-content' )->check_permissions( [ 'id' => $post ] );
 
 	$this->assertWPError( $result );
 	$this->assertSame( 'md3_mcp_insufficient_scope', $result->get_error_code() );
@@ -119,15 +120,15 @@ bin/test.sh                                                          # everythin
 The tests can't check the web server, the cache or the AI clients. A local or staging site can.
 
 ```bash
-bin/sync-to-site.sh <path-to-site-repo>   # copies the production build into wp-content/plugins/md3-wp-mcp/
-bin/build-zip.sh                          # or: md3-wp-mcp-<version>.zip to upload in wp-admin
+bin/sync-to-site.sh <path-to-site-repo>   # copies the production build into wp-content/plugins/md3-ai-mcp/
+bin/build-zip.sh                          # or: md3-ai-mcp-<version>.zip to upload in wp-admin
 ```
 
 Both build the same thing: the files that [.distignore](../.distignore) allows, with `composer install --no-dev --optimize-autoloader` run in a staged copy, so the site gets `vendor/` without the test tools.
 
 On the site:
 
-1. Open **Settings → MD3 WP MCP** and run **Diagnostics**.
+1. Open **Settings → MD3 AI MCP** and run **Diagnostics**.
 2. Connect a client with the URL from the **Connect** tab:
    - MCP Inspector, to call one tool at a time: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP.
    - Claude Code: `claude mcp add --transport http md3 <URL>`, then `/mcp` to sign in.
@@ -170,11 +171,11 @@ Add the name as a constant in [class-settings.php](../includes/class-settings.ph
 
 ### Change text people see
 
-All strings use the `md3-wp-mcp` text domain. After changing them:
+All strings use the `md3-ai-mcp` text domain. After changing them:
 
 ```bash
-docker compose -f docker-compose.test.yml run --rm php wp i18n make-pot . languages/md3-wp-mcp.pot --exclude=vendor,tests --allow-root
-# translate the new strings in languages/md3-wp-mcp-es_ES.po
+docker compose -f docker-compose.test.yml run --rm php wp i18n make-pot . languages/md3-ai-mcp.pot --slug=md3-ai-mcp --exclude=vendor,tests --allow-root
+# translate the new strings in languages/md3-ai-mcp-es_ES.po
 docker compose -f docker-compose.test.yml run --rm php wp i18n make-mo languages --allow-root
 ```
 
@@ -182,7 +183,7 @@ docker compose -f docker-compose.test.yml run --rm php wp i18n make-mo languages
 
 Before you release, `stage` has passed Diagnostics and the end-to-end checks with each client (design.md section 10) on the staging site.
 
-1. Branch from `stage`: `git checkout stage && git pull && git checkout -b release/vX.Y.Z`. Set the new version in both the `Version:` header and `MD3_WP_MCP_VERSION` in [md3-wp-mcp.php](../md3-wp-mcp.php), and rename `## Unreleased` in the [CHANGELOG](../CHANGELOG.md) to `## X.Y.Z - <date>`. Commit it as `Release vX.Y.Z`, open a pull request into `stage` and merge it.
+1. Branch from `stage`: `git checkout stage && git pull && git checkout -b release/vX.Y.Z`. Set the new version in both the `Version:` header and `MD3_WP_MCP_VERSION` in [md3-ai-mcp.php](../md3-ai-mcp.php), and rename `## Unreleased` in the [CHANGELOG](../CHANGELOG.md) to `## X.Y.Z - <date>`. Commit it as `Release vX.Y.Z`, open a pull request into `stage` and merge it.
 2. Open a pull request from `stage` into `master` titled `Release vX.Y.Z`, and merge it.
 3. Tag the merge and push the tag:
 

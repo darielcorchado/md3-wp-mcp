@@ -36,8 +36,8 @@ class Test_Discovery_Files extends Test_Case {
 				'.well-known/',
 				'.well-known/oauth-protected-resource/',
 				'.well-known/oauth-protected-resource/wp-json/',
-				'.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/',
-				'.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp',
+				'.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/',
+				'.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp',
 				'.well-known/oauth-authorization-server/',
 				'.well-known/oauth-authorization-server/md3-mcp',
 			],
@@ -56,7 +56,7 @@ class Test_Discovery_Files extends Test_Case {
 		$files = array_values( Discovery::static_files() );
 
 		$zip = Discovery_Files::download( 'zip' );
-		$this->assertSame( 'md3-wp-mcp-discovery-files.zip', $zip['name'] );
+		$this->assertSame( 'md3-ai-mcp-discovery-files.zip', $zip['name'] );
 		$this->assertSame( 'application/zip', $zip['type'] );
 		$this->assertStringStartsWith( "PK\x03\x04", $zip['body'] );
 

@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: MD3 WP MCP 0.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/app\n"
-"POT-Creation-Date: 2026-11-21T14:29:03+00:00\n"
-"PO-Revision-Date: 2026-11-18T12:00:00+00:00\n"
+"Project-Id-Version: MD3 AI MCP 0.3.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/md3-ai-mcp\n"
+"POT-Creation-Date: 2026-12-21T22:54:01+00:00\n"
+"PO-Revision-Date: 2026-12-21T22:40:00+00:00\n"
 "Last-Translator: Dariel Corchado\n"
 "Language-Team: Spanish (Spain)\n"
 "Language: es_ES\n"
@@ -12,22 +12,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Domain: md3-wp-mcp\n"
+"X-Domain: md3-ai-mcp\n"
 
 #. Plugin Name of the plugin
-#: md3-wp-mcp.php includes/abilities/class-registry.php:67
-#: includes/oauth/class-authorize.php:445
+#: md3-ai-mcp.php includes/abilities/class-registry.php:67
+#: includes/class-plugin.php:74 includes/oauth/class-authorize.php:445
 #: includes/uploads/class-upload-page.php:358
-msgid "MD3 WP MCP"
-msgstr "MD3 WP MCP"
+msgid "MD3 AI MCP"
+msgstr "MD3 AI MCP"
 
 #. Plugin URI of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid "https://www.md3digitalsolutions.com"
 msgstr "https://www.md3digitalsolutions.com"
 
 #. Description of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid ""
 "A content-only MCP server for WordPress with its own OAuth 2.1 server, so AI "
 "assistants can read, draft and publish posts and pages without ever touching "
@@ -38,7 +38,7 @@ msgstr ""
 "entradas y páginas sin tocar nunca el código, los usuarios ni los ajustes."
 
 #. Author of the plugin
-#: md3-wp-mcp.php
+#: md3-ai-mcp.php
 msgid "Dariel Corchado"
 msgstr "Dariel Corchado"
 
@@ -1240,6 +1240,18 @@ msgstr "Publicar y programar contenido"
 msgid "Move content to the trash"
 msgstr "Enviar contenido a la papelera"
 
+#: includes/class-plugin.php:73
+msgid ""
+"MD3 WP MCP is the previous version of MD3 AI MCP. Deleting it here would run "
+"its uninstall, which removes the connections, keys and settings MD3 AI MCP "
+"uses. Remove its folder, wp-content/plugins/md3-wp-mcp/, with Git, SFTP or "
+"your host's file manager instead."
+msgstr ""
+"MD3 WP MCP es la versión anterior de MD3 AI MCP. Si lo elimina aquí, se "
+"ejecutará su desinstalación, que borra las conexiones, las claves y los "
+"ajustes que usa MD3 AI MCP. Elimine su carpeta, wp-content/plugins/md3-wp-"
+"mcp/, con Git, SFTP o el administrador de archivos de su proveedor."
+
 #: includes/mcp/class-server.php:71
 msgid "Authentication is required."
 msgstr "Se requiere autenticación."
@@ -1297,10 +1309,10 @@ msgstr ""
 #: includes/oauth/class-authorize.php:227
 msgid ""
 "No MCP user is set up yet. An administrator must choose the MCP user in "
-"Settings > MD3 WP MCP."
+"Settings > MD3 AI MCP."
 msgstr ""
 "Aún no se ha configurado un usuario MCP. Un administrador debe elegir el "
-"usuario MCP en Ajustes > MD3 WP MCP."
+"usuario MCP en Ajustes > MD3 AI MCP."
 
 #. translators: %s: login name of the MCP user.
 #: includes/oauth/class-authorize.php:238
@@ -1468,13 +1480,13 @@ msgstr "No se pudo guardar la imagen. Inténtelo de nuevo."
 msgid "The file is larger than %s."
 msgstr "El archivo supera los %s."
 
-#: md3-wp-mcp.php:51
+#: md3-ai-mcp.php:51
 msgid ""
-"MD3 WP MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the "
+"MD3 AI MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the "
 "Abilities API), or the plugin's vendor folder is missing: install the "
 "release build. The plugin is inactive until the requirements are met."
 msgstr ""
-"MD3 WP MCP requiere PHP 8.2 o superior y WordPress 6.9 o superior (la "
+"MD3 AI MCP requiere PHP 8.2 o superior y WordPress 6.9 o superior (la "
 "Abilities API), o falta la carpeta vendor del plugin: instale la versión de "
 "distribución. El plugin permanece inactivo hasta que se cumplan los "
 "requisitos."

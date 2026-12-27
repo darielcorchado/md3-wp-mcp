@@ -10,14 +10,14 @@ use MD3\WPMCP\Admin\Settings_Page;
 defined( 'ABSPATH' ) || exit;
 ?>
 <?php if ( ! $view['connections'] ) : ?>
-	<p><?php esc_html_e( 'No AI client is connected.', 'md3-wp-mcp' ); ?></p>
+	<p><?php esc_html_e( 'No AI client is connected.', 'md3-ai-mcp' ); ?></p>
 <?php else : ?>
 	<table class="widefat striped" style="margin-top:12px">
 		<thead><tr>
-			<th><?php esc_html_e( 'Client', 'md3-wp-mcp' ); ?></th>
-			<th><?php esc_html_e( 'Access', 'md3-wp-mcp' ); ?></th>
-			<th><?php esc_html_e( 'Connected', 'md3-wp-mcp' ); ?></th>
-			<th><?php esc_html_e( 'Last used', 'md3-wp-mcp' ); ?></th>
+			<th><?php esc_html_e( 'Client', 'md3-ai-mcp' ); ?></th>
+			<th><?php esc_html_e( 'Access', 'md3-ai-mcp' ); ?></th>
+			<th><?php esc_html_e( 'Connected', 'md3-ai-mcp' ); ?></th>
+			<th><?php esc_html_e( 'Last used', 'md3-ai-mcp' ); ?></th>
 			<th></th>
 		</tr></thead>
 		<tbody>
@@ -33,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
 						<input type="hidden" name="client_id" value="<?php echo esc_attr( $md3_connection['client_id'] ); ?>">
 						<input type="hidden" name="user_id" value="<?php echo esc_attr( (string) $md3_connection['user_id'] ); ?>">
 						<?php wp_nonce_field( 'md3_mcp_revoke' ); ?>
-						<?php submit_button( __( 'Revoke', 'md3-wp-mcp' ), 'secondary small', 'submit', false ); ?>
+						<?php submit_button( __( 'Revoke', 'md3-ai-mcp' ), 'secondary small', 'submit', false ); ?>
 					</form>
 				</td>
 			</tr>

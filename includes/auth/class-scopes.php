@@ -25,10 +25,10 @@ final class Scopes {
 	 */
 	public static function descriptions(): array {
 		return [
-			self::READ    => __( 'Read posts and pages', 'md3-wp-mcp' ),
-			self::WRITE   => __( 'Create and edit drafts', 'md3-wp-mcp' ),
-			self::PUBLISH => __( 'Publish and schedule content', 'md3-wp-mcp' ),
-			self::DELETE  => __( 'Move content to the trash', 'md3-wp-mcp' ),
+			self::READ    => __( 'Read posts and pages', 'md3-ai-mcp' ),
+			self::WRITE   => __( 'Create and edit drafts', 'md3-ai-mcp' ),
+			self::PUBLISH => __( 'Publish and schedule content', 'md3-ai-mcp' ),
+			self::DELETE  => __( 'Move content to the trash', 'md3-ai-mcp' ),
 		];
 	}
 

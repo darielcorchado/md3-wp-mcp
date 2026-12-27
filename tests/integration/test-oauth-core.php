@@ -102,7 +102,7 @@ class Test_Oauth_Core extends Test_Case {
 	}
 
 	public function test_urls_and_transport() {
-		$this->assertSame( rest_url( 'md3-wp-mcp/mcp' ), OAuth::resource_url() );
+		$this->assertSame( rest_url( 'md3-ai-mcp/mcp' ), OAuth::resource_url() );
 		$this->assertSame( home_url( '/md3-mcp' ), OAuth::issuer() );
 		$this->assertSame( home_url( '/md3-mcp/authorize' ), OAuth::authorize_url() );
 
@@ -747,7 +747,7 @@ class Test_Oauth_Core extends Test_Case {
 	// ---------------------------------------------------------------------
 
 	public function test_psr7_bridge() {
-		$rest = new WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/token' );
+		$rest = new WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/token' );
 		$rest->set_header( 'Content-Type', 'application/x-www-form-urlencoded' );
 		$rest->set_header( 'Authorization', 'Basic abc' );
 		$rest->set_body_params( [ 'grant_type' => 'refresh_token', 'client_id' => 'x' ] );
@@ -946,7 +946,7 @@ class Test_Oauth_Core extends Test_Case {
 	 * @return array<string,mixed> Token response.
 	 */
 	private function token_request( $server, array $params ): array {
-		$rest = new WP_REST_Request( 'POST', '/md3-wp-mcp/v1/oauth/token' );
+		$rest = new WP_REST_Request( 'POST', '/md3-ai-mcp/v1/oauth/token' );
 		$rest->set_header( 'Content-Type', 'application/x-www-form-urlencoded' );
 		$rest->set_body_params( $params );
 

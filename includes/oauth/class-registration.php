@@ -21,7 +21,7 @@ final class Registration {
 	const RATE_WINDOW       = 60;
 
 	/**
-	 * `POST /md3-wp-mcp/v1/oauth/register`.
+	 * `POST /md3-ai-mcp/v1/oauth/register`.
 	 *
 	 * Every client is public: a requested `token_endpoint_auth_method`,
 	 * `grant_types` or `response_types` is replaced by what the server
@@ -29,7 +29,7 @@ final class Registration {
 	 */
 	public static function handle( \WP_REST_Request $request ): \WP_REST_Response {
 		if ( ! Settings::security()['dcr'] ) {
-			return OAuth::error( 'md3_mcp_dcr_disabled', __( 'Dynamic client registration is turned off on this site.', 'md3-wp-mcp' ), 403 );
+			return OAuth::error( 'md3_mcp_dcr_disabled', __( 'Dynamic client registration is turned off on this site.', 'md3-ai-mcp' ), 403 );
 		}
 
 		if ( ! Rate_Limiter::hit( 'register', Plugin::client_ip_hash(), self::RATE_LIMIT, self::RATE_WINDOW ) ) {
@@ -38,7 +38,7 @@ final class Registration {
 
 		$metadata = $request->get_json_params();
 		if ( ! is_array( $metadata ) || ( $metadata && array_is_list( $metadata ) ) ) {
-			return self::invalid_metadata( __( 'The body must be a JSON object.', 'md3-wp-mcp' ) );
+			return self::invalid_metadata( __( 'The body must be a JSON object.', 'md3-ai-mcp' ) );
 		}
 
 		$redirect_uris = self::redirect_uris( $metadata['redirect_uris'] ?? null );
@@ -56,7 +56,7 @@ final class Registration {
 			Tokens::prune_clients();
 		}
 		if ( self::client_count() >= self::MAX_CLIENTS ) {
-			return OAuth::error( 'md3_mcp_too_many_clients', __( 'This site has too many registered clients. Ask an administrator to remove unused connections.', 'md3-wp-mcp' ), 429 );
+			return OAuth::error( 'md3_mcp_too_many_clients', __( 'This site has too many registered clients. Ask an administrator to remove unused connections.', 'md3-ai-mcp' ), 429 );
 		}
 
 		$name = self::client_name( $metadata['client_name'] ?? '', $redirect_uris[0] );
@@ -78,7 +78,7 @@ final class Registration {
 			[ '%s', '%s', '%s', '%s', '%s', '%d', '%s' ]
 		);
 		if ( false === $inserted ) {
-			return OAuth::error( 'server_error', __( 'The client could not be registered.', 'md3-wp-mcp' ), 500 );
+			return OAuth::error( 'server_error', __( 'The client could not be registered.', 'md3-ai-mcp' ), 500 );
 		}
 
 		return OAuth::json(
@@ -103,19 +103,19 @@ final class Registration {
 	 */
 	private static function redirect_uris( $uris ) {
 		if ( ! is_array( $uris ) || ! $uris || ! array_is_list( $uris ) ) {
-			return new \WP_Error( 'invalid_redirect_uri', __( 'redirect_uris must be a non-empty list.', 'md3-wp-mcp' ) );
+			return new \WP_Error( 'invalid_redirect_uri', __( 'redirect_uris must be a non-empty list.', 'md3-ai-mcp' ) );
 		}
 
 		foreach ( $uris as $uri ) {
 			if ( ! is_string( $uri ) || ! Redirect_Uri_Policy::allowed( $uri ) ) {
-				return new \WP_Error( 'invalid_redirect_uri', __( 'A redirect URI is not allowed. Use https on a public host, http on localhost or 127.0.0.1, or an allowed app scheme.', 'md3-wp-mcp' ) );
+				return new \WP_Error( 'invalid_redirect_uri', __( 'A redirect URI is not allowed. Use https on a public host, http on localhost or 127.0.0.1, or an allowed app scheme.', 'md3-ai-mcp' ) );
 			}
 		}
 
 		$uris = array_values( array_unique( $uris ) );
 		if ( count( $uris ) > self::MAX_REDIRECT_URIS ) {
 			/* translators: %d: maximum number of redirect URIs. */
-			return new \WP_Error( 'invalid_redirect_uri', sprintf( __( 'A client may register at most %d redirect URIs.', 'md3-wp-mcp' ), self::MAX_REDIRECT_URIS ) );
+			return new \WP_Error( 'invalid_redirect_uri', sprintf( __( 'A client may register at most %d redirect URIs.', 'md3-ai-mcp' ), self::MAX_REDIRECT_URIS ) );
 		}
 
 		return $uris;
@@ -129,22 +129,22 @@ final class Registration {
 	 */
 	private static function check_metadata( array $metadata ): ?string {
 		if ( isset( $metadata['client_name'] ) && ! is_string( $metadata['client_name'] ) ) {
-			return __( 'client_name must be a string.', 'md3-wp-mcp' );
+			return __( 'client_name must be a string.', 'md3-ai-mcp' );
 		}
 
 		if ( isset( $metadata['grant_types'] ) ) {
 			$grants = $metadata['grant_types'];
 			if ( ! is_array( $grants ) || array_filter( $grants, static fn ( $grant ) => ! in_array( $grant, Client_Entity::GRANT_TYPES, true ) ) || ! in_array( 'authorization_code', $grants, true ) ) {
-				return __( 'Only the authorization_code and refresh_token grants are supported.', 'md3-wp-mcp' );
+				return __( 'Only the authorization_code and refresh_token grants are supported.', 'md3-ai-mcp' );
 			}
 		}
 
 		if ( isset( $metadata['response_types'] ) && [ 'code' ] !== $metadata['response_types'] ) {
-			return __( 'Only the code response type is supported.', 'md3-wp-mcp' );
+			return __( 'Only the code response type is supported.', 'md3-ai-mcp' );
 		}
 
 		if ( isset( $metadata['scope'] ) && ( ! is_string( $metadata['scope'] ) || null === Scopes::normalize( $metadata['scope'] ) ) ) {
-			return __( 'Unknown scope.', 'md3-wp-mcp' );
+			return __( 'Unknown scope.', 'md3-ai-mcp' );
 		}
 
 		return null;
@@ -161,7 +161,7 @@ final class Registration {
 			$name = (string) wp_parse_url( $redirect_uri, PHP_URL_HOST );
 		}
 		if ( '' === $name ) {
-			$name = __( 'Unnamed client', 'md3-wp-mcp' );
+			$name = __( 'Unnamed client', 'md3-ai-mcp' );
 		}
 		return mb_substr( $name, 0, 191 );
 	}

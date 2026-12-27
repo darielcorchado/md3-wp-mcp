@@ -12,11 +12,11 @@ final class Trash_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Trash content', 'md3-wp-mcp' );
+		return __( 'Trash content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Moves a post or page to the trash. It can be restored; nothing is permanently deleted.', 'md3-wp-mcp' );
+		return __( 'Moves a post or page to the trash. It can be restored; nothing is permanently deleted.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -50,19 +50,19 @@ final class Trash_Content extends Ability {
 			return $post;
 		}
 		if ( ! current_user_can( 'delete_post', $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to trash this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to trash this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		if ( 'trash' === $post->post_status ) {
-			return new \WP_Error( 'md3_mcp_trashed', __( 'This content is already in the trash.', 'md3-wp-mcp' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'md3_mcp_trashed', __( 'This content is already in the trash.', 'md3-ai-mcp' ), [ 'status' => 409 ] );
 		}
 
 		// With the trash disabled core's wp_trash_post() deletes permanently.
 		if ( ! apply_filters( 'md3_mcp_trash_enabled', defined( 'EMPTY_TRASH_DAYS' ) ? EMPTY_TRASH_DAYS > 0 : true ) ) {
-			return new \WP_Error( 'md3_mcp_trash_disabled', __( 'The trash is disabled on this site, so content cannot be trashed safely.', 'md3-wp-mcp' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'md3_mcp_trash_disabled', __( 'The trash is disabled on this site, so content cannot be trashed safely.', 'md3-ai-mcp' ), [ 'status' => 409 ] );
 		}
 
 		if ( ! wp_trash_post( $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_trash_failed', __( 'The content could not be moved to the trash.', 'md3-wp-mcp' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'md3_mcp_trash_failed', __( 'The content could not be moved to the trash.', 'md3-ai-mcp' ), [ 'status' => 500 ] );
 		}
 		return Content_Formatter::summary( get_post( $post->ID ) );
 	}

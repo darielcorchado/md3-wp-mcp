@@ -41,21 +41,21 @@ final class Content_Writer {
 		$allowed = array_merge( self::FIELDS, [ 'status' ], $existing ? [] : self::CREATE_FIELDS );
 		foreach ( array_keys( $input ) as $key ) {
 			if ( ! in_array( $key, $allowed, true ) ) {
-				return self::error( 'md3_mcp_unknown_field', sprintf( /* translators: %s: field name */ __( 'Unknown field: %s', 'md3-wp-mcp' ), $key ) );
+				return self::error( 'md3_mcp_unknown_field', sprintf( /* translators: %s: field name */ __( 'Unknown field: %s', 'md3-ai-mcp' ), $key ) );
 			}
 		}
 
 		$type = $existing ? $existing->post_type : (string) ( $input['type'] ?? 'post' );
 		if ( ! Settings::is_allowed_post_type( $type ) || ! post_type_exists( $type ) ) {
-			return self::error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-wp-mcp' ), 403 );
+			return self::error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-ai-mcp' ), 403 );
 		}
 		if ( ! $existing && ! current_user_can( get_post_type_object( $type )->cap->edit_posts ) ) {
-			return self::error( 'md3_mcp_forbidden', __( 'You are not allowed to create this content type.', 'md3-wp-mcp' ), 403 );
+			return self::error( 'md3_mcp_forbidden', __( 'You are not allowed to create this content type.', 'md3-ai-mcp' ), 403 );
 		}
 
 		$status = $input['status'] ?? ( $existing ? null : 'draft' );
 		if ( null !== $status && ! in_array( $status, self::STATUSES, true ) ) {
-			return self::error( 'md3_mcp_bad_status', __( 'Status must be draft or pending. Publishing is not available.', 'md3-wp-mcp' ) );
+			return self::error( 'md3_mcp_bad_status', __( 'Status must be draft or pending. Publishing is not available.', 'md3-ai-mcp' ) );
 		}
 
 		$checked = self::validate( $input, $type );
@@ -145,19 +145,19 @@ final class Content_Writer {
 	private static function validate( array $input, string $type ): true|\WP_Error {
 		if ( isset( $input['terms'] ) ) {
 			if ( ! is_array( $input['terms'] ) ) {
-				return self::error( 'md3_mcp_bad_term', __( 'terms must map a taxonomy to a list of term IDs.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_bad_term', __( 'terms must map a taxonomy to a list of term IDs.', 'md3-ai-mcp' ) );
 			}
 			$usable = array_intersect( get_object_taxonomies( $type ), Content_Formatter::allowed_taxonomies() );
 			foreach ( $input['terms'] as $taxonomy => $term_ids ) {
 				if ( ! in_array( $taxonomy, $usable, true ) ) {
-					return self::error( 'md3_mcp_invalid_taxonomy', sprintf( /* translators: %s: taxonomy */ __( 'Taxonomy "%s" is not available for this content type.', 'md3-wp-mcp' ), $taxonomy ) );
+					return self::error( 'md3_mcp_invalid_taxonomy', sprintf( /* translators: %s: taxonomy */ __( 'Taxonomy "%s" is not available for this content type.', 'md3-ai-mcp' ), $taxonomy ) );
 				}
 				if ( ! current_user_can( get_taxonomy( $taxonomy )->cap->assign_terms ) ) {
-					return self::error( 'md3_mcp_forbidden', sprintf( /* translators: %s: taxonomy */ __( 'You are not allowed to assign terms in "%s".', 'md3-wp-mcp' ), $taxonomy ), 403 );
+					return self::error( 'md3_mcp_forbidden', sprintf( /* translators: %s: taxonomy */ __( 'You are not allowed to assign terms in "%s".', 'md3-ai-mcp' ), $taxonomy ), 403 );
 				}
 				foreach ( (array) $term_ids as $term_id ) {
 					if ( ! is_int( $term_id ) || $term_id < 1 || ! term_exists( $term_id, $taxonomy ) ) {
-						return self::error( 'md3_mcp_bad_term', sprintf( /* translators: 1: term ID 2: taxonomy */ __( 'Term %1$s does not exist in %2$s.', 'md3-wp-mcp' ), is_scalar( $term_id ) ? (string) $term_id : '?', $taxonomy ) );
+						return self::error( 'md3_mcp_bad_term', sprintf( /* translators: 1: term ID 2: taxonomy */ __( 'Term %1$s does not exist in %2$s.', 'md3-ai-mcp' ), is_scalar( $term_id ) ? (string) $term_id : '?', $taxonomy ) );
 					}
 				}
 			}
@@ -165,24 +165,24 @@ final class Content_Writer {
 
 		if ( ! empty( $input['featured_media'] ) ) {
 			if ( ! self::is_image_attachment( (int) $input['featured_media'] ) ) {
-				return self::error( 'md3_mcp_bad_media', __( 'featured_media must be the ID of an image in the media library.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_bad_media', __( 'featured_media must be the ID of an image in the media library.', 'md3-ai-mcp' ) );
 			}
 		}
 
 		if ( isset( $input['seo'] ) ) {
 			if ( ! is_array( $input['seo'] ) ) {
-				return self::error( 'md3_mcp_bad_seo', __( 'seo must be an object.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_bad_seo', __( 'seo must be an object.', 'md3-ai-mcp' ) );
 			}
 			foreach ( array_keys( $input['seo'] ) as $key ) {
 				if ( ! isset( self::SEO_META[ $key ] ) ) {
-					return self::error( 'md3_mcp_unknown_field', sprintf( /* translators: %s: field name */ __( 'Unknown field: %s', 'md3-wp-mcp' ), 'seo.' . $key ) );
+					return self::error( 'md3_mcp_unknown_field', sprintf( /* translators: %s: field name */ __( 'Unknown field: %s', 'md3-ai-mcp' ), 'seo.' . $key ) );
 				}
 			}
 		}
 
 		if ( isset( $input['language'] ) ) {
 			if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_set_post_language' ) ) {
-				return self::error( 'md3_mcp_polylang_inactive', __( 'language needs Polylang, which is not active on this site.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_polylang_inactive', __( 'language needs Polylang, which is not active on this site.', 'md3-ai-mcp' ) );
 			}
 			$languages = array_map( 'strval', (array) pll_languages_list() );
 			if ( ! is_string( $input['language'] ) || ! in_array( $input['language'], $languages, true ) ) {
@@ -192,13 +192,13 @@ final class Content_Writer {
 
 		$hierarchical_only = array_intersect( [ 'parent', 'menu_order', 'template' ], array_keys( $input ) );
 		if ( $hierarchical_only && 'page' !== $type && ! is_post_type_hierarchical( $type ) ) {
-			return self::error( 'md3_mcp_unsupported_field', sprintf( /* translators: %s: field names */ __( 'This content type does not support: %s', 'md3-wp-mcp' ), implode( ', ', $hierarchical_only ) ) );
+			return self::error( 'md3_mcp_unsupported_field', sprintf( /* translators: %s: field names */ __( 'This content type does not support: %s', 'md3-ai-mcp' ), implode( ', ', $hierarchical_only ) ) );
 		}
 
 		if ( ! empty( $input['parent'] ) ) {
 			$parent = get_post( (int) $input['parent'] );
 			if ( ! $parent || $parent->post_type !== $type ) {
-				return self::error( 'md3_mcp_bad_parent', __( 'parent must be an existing item of the same content type.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_bad_parent', __( 'parent must be an existing item of the same content type.', 'md3-ai-mcp' ) );
 			}
 		}
 
@@ -206,7 +206,7 @@ final class Content_Writer {
 			// get_page_templates() maps template name => file; the file is what gets stored.
 			$templates = array_values( wp_get_theme()->get_page_templates( null, $type ) );
 			if ( ! in_array( $input['template'], $templates, true ) ) {
-				return self::error( 'md3_mcp_bad_template', __( 'Unknown page template for the active theme.', 'md3-wp-mcp' ) );
+				return self::error( 'md3_mcp_bad_template', __( 'Unknown page template for the active theme.', 'md3-ai-mcp' ) );
 			}
 		}
 
@@ -226,7 +226,7 @@ final class Content_Writer {
 	public static function unknown_language( string $language, array $languages ): \WP_Error {
 		return self::error(
 			'md3_mcp_bad_language',
-			sprintf( /* translators: 1: language slug 2: valid slugs */ __( 'Unknown language "%1$s". Available: %2$s', 'md3-wp-mcp' ), $language, implode( ', ', $languages ) )
+			sprintf( /* translators: 1: language slug 2: valid slugs */ __( 'Unknown language "%1$s". Available: %2$s', 'md3-ai-mcp' ), $language, implode( ', ', $languages ) )
 		);
 	}
 

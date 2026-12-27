@@ -12,11 +12,11 @@ final class Create_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Create content', 'md3-wp-mcp' );
+		return __( 'Create content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Creates a draft or pending post or page. Publishing is not available.', 'md3-wp-mcp' );
+		return __( 'Creates a draft or pending post or page. Publishing is not available.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {

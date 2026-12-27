@@ -12,11 +12,11 @@ final class Set_Featured_Image extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Set featured image', 'md3-wp-mcp' );
+		return __( 'Set featured image', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Sets the featured image of a post or page to an image from the media library. Changing live content needs the publish scope.', 'md3-wp-mcp' );
+		return __( 'Sets the featured image of a post or page to an image from the media library. Changing live content needs the publish scope.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -57,11 +57,11 @@ final class Set_Featured_Image extends Ability {
 			return $post;
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		$media_id = (int) ( $input['media_id'] ?? 0 );
 		if ( ! Content_Writer::is_image_attachment( $media_id ) ) {
-			return new \WP_Error( 'md3_mcp_bad_media', __( 'media_id must be the ID of an image in the media library.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_bad_media', __( 'media_id must be the ID of an image in the media library.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 
 		set_post_thumbnail( $post->ID, $media_id );

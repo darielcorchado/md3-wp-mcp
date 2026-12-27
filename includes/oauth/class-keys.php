@@ -41,7 +41,7 @@ final class Keys {
 		$resource = openssl_pkey_get_private( $private_pem );
 		$details  = $resource ? openssl_pkey_get_details( $resource ) : false;
 		if ( ! $details || OPENSSL_KEYTYPE_RSA !== $details['type'] ) {
-			throw new \RuntimeException( 'MD3 WP MCP: the OAuth private key is not a readable RSA key.' );
+			throw new \RuntimeException( 'MD3 AI MCP: the OAuth private key is not a readable RSA key.' );
 		}
 
 		// The keys are in memory, so league's file-permission check doesn't apply.
@@ -99,7 +99,7 @@ final class Keys {
 					]
 				);
 				if ( ! $key || ! openssl_pkey_export( $key, $pem ) ) {
-					throw new \RuntimeException( 'MD3 WP MCP: could not generate the OAuth private key.' );
+					throw new \RuntimeException( 'MD3 AI MCP: could not generate the OAuth private key.' );
 				}
 				return $pem;
 			}
@@ -157,7 +157,7 @@ final class Keys {
 
 		$stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
 		if ( '' === $stored ) {
-			throw new \RuntimeException( 'MD3 WP MCP: could not store the OAuth keys.' );
+			throw new \RuntimeException( 'MD3 AI MCP: could not store the OAuth keys.' );
 		}
 
 		return $stored;

@@ -41,7 +41,7 @@ final class Registry {
 	}
 
 	/**
-	 * @return string[] Full ability names, with the `md3-wp-mcp/` prefix.
+	 * @return string[] Full ability names, with the `md3-ai-mcp/` prefix.
 	 */
 	public static function names(): array {
 		return array_map(
@@ -64,8 +64,8 @@ final class Registry {
 				wp_register_ability_category(
 					Ability::CATEGORY,
 					[
-						'label'       => __( 'MD3 WP MCP', 'md3-wp-mcp' ),
-						'description' => __( 'Read and edit site content.', 'md3-wp-mcp' ),
+						'label'       => __( 'MD3 AI MCP', 'md3-ai-mcp' ),
+						'description' => __( 'Read and edit site content.', 'md3-ai-mcp' ),
 					]
 				);
 			}

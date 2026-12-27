@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Server {
 
-	const ID        = 'md3-wp-mcp';
-	const NAMESPACE = 'md3-wp-mcp';
+	const ID        = 'md3-ai-mcp';
+	const NAMESPACE = 'md3-ai-mcp';
 	const ROUTE     = 'mcp';
 
 	/**
@@ -45,7 +45,7 @@ final class Server {
 			self::ID,
 			self::NAMESPACE,
 			self::ROUTE,
-			'MD3 WP MCP',
+			'MD3 AI MCP',
 			'Read and edit site content: posts, pages, terms and media.',
 			MD3_WP_MCP_VERSION,
 			[ HttpTransport::class ],
@@ -68,17 +68,17 @@ final class Server {
 
 		$identity = Request_Context::get();
 		if ( null === $identity ) {
-			return self::refuse( 'md3_mcp_unauthorized', __( 'Authentication is required.', 'md3-wp-mcp' ), 401 );
+			return self::refuse( 'md3_mcp_unauthorized', __( 'Authentication is required.', 'md3-ai-mcp' ), 401 );
 		}
 
 		$mcp_user_id = Settings::mcp_user_id();
 		if ( 0 === $mcp_user_id || get_current_user_id() !== $mcp_user_id ) {
-			return self::refuse( 'md3_mcp_not_mcp_user', __( 'This token is not for the MCP user.', 'md3-wp-mcp' ), 403 );
+			return self::refuse( 'md3_mcp_not_mcp_user', __( 'This token is not for the MCP user.', 'md3-ai-mcp' ), 403 );
 		}
 
 		$limit = Settings::security()['mcp_rate_limit'];
 		if ( ! Rate_Limiter::hit( 'mcp', $identity->token_hash, $limit ) ) {
-			return self::refuse( 'md3_mcp_rate_limited', __( 'Too many requests. Try again shortly.', 'md3-wp-mcp' ), 429 );
+			return self::refuse( 'md3_mcp_rate_limited', __( 'Too many requests. Try again shortly.', 'md3-ai-mcp' ), 429 );
 		}
 
 		return true;

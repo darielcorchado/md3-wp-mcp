@@ -22,11 +22,11 @@ final class Upload_Media extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'Upload media', 'md3-wp-mcp' );
+		return __( 'Upload media', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Adds an image (JPEG, PNG, WebP or GIF, up to 10 MB) to the media library, from a public URL or base64 data. Give exactly one of url or base64; base64 also needs filename.', 'md3-wp-mcp' );
+		return __( 'Adds an image (JPEG, PNG, WebP or GIF, up to 10 MB) to the media library, from a public URL or base64 data. Give exactly one of url or base64; base64 also needs filename.', 'md3-ai-mcp' );
 	}
 
 	public function scope(): string {
@@ -71,16 +71,16 @@ final class Upload_Media extends Ability {
 
 	public function execute( array $input ): array|\WP_Error {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to upload files.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to upload files.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$has_url    = isset( $input['url'] ) && '' !== $input['url'];
 		$has_base64 = isset( $input['base64'] ) && '' !== $input['base64'];
 		if ( $has_url === $has_base64 ) {
-			return self::error( 'md3_mcp_bad_source', __( 'Give exactly one of url or base64.', 'md3-wp-mcp' ) );
+			return self::error( 'md3_mcp_bad_source', __( 'Give exactly one of url or base64.', 'md3-ai-mcp' ) );
 		}
 		if ( $has_base64 && empty( $input['filename'] ) ) {
-			return self::error( 'md3_mcp_bad_source', __( 'filename is required with base64.', 'md3-wp-mcp' ) );
+			return self::error( 'md3_mcp_bad_source', __( 'filename is required with base64.', 'md3-ai-mcp' ) );
 		}
 
 		$parent = 0;
@@ -119,7 +119,7 @@ final class Upload_Media extends Ability {
 			return $post;
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_forbidden', __( 'You are not allowed to edit this content.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 		return $post->ID;
 	}
@@ -140,7 +140,7 @@ final class Upload_Media extends Ability {
 		$size = (int) filesize( $tmp );
 		if ( $size > self::MAX_BYTES ) {
 			wp_delete_file( $tmp );
-			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-wp-mcp' ), 413 );
+			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-ai-mcp' ), 413 );
 		}
 
 		// A URL without an extension (a CDN or resizer link): name it from its content.
@@ -160,7 +160,7 @@ final class Upload_Media extends Ability {
 		$check = wp_check_filetype_and_ext( $tmp, $name, self::MIMES );
 		if ( empty( $check['type'] ) || ! in_array( $check['type'], self::MIMES, true ) ) {
 			wp_delete_file( $tmp );
-			return self::error( 'md3_mcp_bad_type', __( 'Only JPEG, PNG, WebP and GIF images are accepted.', 'md3-wp-mcp' ), 415 );
+			return self::error( 'md3_mcp_bad_type', __( 'Only JPEG, PNG, WebP and GIF images are accepted.', 'md3-ai-mcp' ), 415 );
 		}
 
 		// The sniffing above only reads the header, so "GIF89a<?php …" passes
@@ -169,7 +169,7 @@ final class Upload_Media extends Ability {
 		$editor = wp_get_image_editor( $tmp, [ 'mime_type' => $check['type'] ] );
 		if ( is_wp_error( $editor ) && 'image_no_editor' !== $editor->get_error_code() ) {
 			wp_delete_file( $tmp );
-			return self::error( 'md3_mcp_bad_type', __( 'Only JPEG, PNG, WebP and GIF images are accepted.', 'md3-wp-mcp' ), 415 );
+			return self::error( 'md3_mcp_bad_type', __( 'Only JPEG, PNG, WebP and GIF images are accepted.', 'md3-ai-mcp' ), 415 );
 		}
 
 		return ! empty( $check['proper_filename'] ) ? $check['proper_filename'] : $name;
@@ -228,7 +228,7 @@ final class Upload_Media extends Ability {
 	 */
 	private function download( string $url ): string|\WP_Error {
 		if ( ! preg_match( '#^https?://#i', $url ) ) {
-			return self::error( 'md3_mcp_bad_source', __( 'url must start with http:// or https://.', 'md3-wp-mcp' ) );
+			return self::error( 'md3_mcp_bad_source', __( 'url must start with http:// or https://.', 'md3-ai-mcp' ) );
 		}
 
 		$limit = static function ( array $args ): array {
@@ -254,23 +254,23 @@ final class Upload_Media extends Ability {
 	private function decode( string $base64 ): string|\WP_Error {
 		// Refuse before decoding what could not fit in the limit.
 		if ( strlen( $base64 ) > (int) ceil( self::MAX_BYTES * 4 / 3 ) + 4 ) {
-			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-wp-mcp' ), 413 );
+			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-ai-mcp' ), 413 );
 		}
 		$data = base64_decode( $base64, true );
 		if ( false === $data || '' === $data ) {
-			return self::error( 'md3_mcp_bad_source', __( 'base64 is not valid base64 data.', 'md3-wp-mcp' ) );
+			return self::error( 'md3_mcp_bad_source', __( 'base64 is not valid base64 data.', 'md3-ai-mcp' ) );
 		}
 		if ( strlen( $data ) > self::MAX_BYTES ) {
-			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-wp-mcp' ), 413 );
+			return self::error( 'md3_mcp_too_large', __( 'The file is larger than 10 MB.', 'md3-ai-mcp' ), 413 );
 		}
 
 		$tmp = wp_tempnam( 'md3-mcp-upload' );
 		if ( ! $tmp ) {
-			return self::error( 'md3_mcp_upload_failed', __( 'Could not create a temporary file.', 'md3-wp-mcp' ), 500 );
+			return self::error( 'md3_mcp_upload_failed', __( 'Could not create a temporary file.', 'md3-ai-mcp' ), 500 );
 		}
 		if ( false === file_put_contents( $tmp, $data ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			wp_delete_file( $tmp );
-			return self::error( 'md3_mcp_upload_failed', __( 'Could not write the temporary file.', 'md3-wp-mcp' ), 500 );
+			return self::error( 'md3_mcp_upload_failed', __( 'Could not write the temporary file.', 'md3-ai-mcp' ), 500 );
 		}
 		return $tmp;
 	}

@@ -16,7 +16,10 @@ use WP\MCP\Domain\Utils\McpNameSanitizer;
 
 class Test_Bearer_Guard extends Test_Case {
 
-	const MCP_PATH = '/wp-json/md3-wp-mcp/mcp';
+	const MCP_PATH = '/wp-json/md3-ai-mcp/mcp';
+
+	// The endpoint before MD3-56; no longer served.
+	const OLD_MCP_ROUTE = '/md3-wp-mcp/mcp';
 
 	/**
 	 * The MCP adapter initializes once per process on the first
@@ -30,7 +33,7 @@ class Test_Bearer_Guard extends Test_Case {
 
 	public function set_up() {
 		parent::set_up();
-		// Production sites use pretty permalinks: the MCP URL is /wp-json/md3-wp-mcp/mcp.
+		// Production sites use pretty permalinks: the MCP URL is /wp-json/md3-ai-mcp/mcp.
 		$this->set_permalink_structure( '/%postname%/' );
 	}
 
@@ -62,8 +65,8 @@ class Test_Bearer_Guard extends Test_Case {
 		$this->assertFalse( Bearer_Guard::determine_current_user( false ) );
 		$this->assertNull( Request_Context::get() );
 
-		$_SERVER['REQUEST_URI'] = '/?rest_route=/md3-wp-mcp/mcp';
-		$_GET                   = [ 'rest_route' => '/md3-wp-mcp/mcp' ];
+		$_SERVER['REQUEST_URI'] = '/?rest_route=/md3-ai-mcp/mcp';
+		$_GET                   = [ 'rest_route' => '/md3-ai-mcp/mcp' ];
 		$this->assertFalse( Bearer_Guard::determine_current_user( false ) );
 		$this->assertNull( Request_Context::get() );
 	}
@@ -75,7 +78,7 @@ class Test_Bearer_Guard extends Test_Case {
 		$_SERVER['REQUEST_URI']     = self::MCP_PATH;
 		$_SERVER['SCRIPT_FILENAME'] = ABSPATH . 'index.php';
 
-		foreach ( [ '/wp/v2/posts', '/md3-wp-mcp/mcp-other', '/md3-wp-mcp/mcp/extra', '/md3-wp-mcp/v1/oauth/token', '/', [ '/md3-wp-mcp/mcp' ] ] as $route ) {
+		foreach ( [ '/wp/v2/posts', '/md3-ai-mcp/mcp-other', '/md3-ai-mcp/mcp/extra', '/md3-ai-mcp/v1/oauth/token', '/', [ '/md3-ai-mcp/mcp' ] ] as $route ) {
 			$GLOBALS['wp']->query_vars = [ 'rest_route' => $route ];
 			$this->assertFalse( Bearer_Guard::determine_current_user( false ), wp_json_encode( $route ) );
 			$this->assertNull( Request_Context::get(), wp_json_encode( $route ) );
@@ -88,9 +91,9 @@ class Test_Bearer_Guard extends Test_Case {
 		// Bedrock / WordPress in its own directory: index.php is not in ABSPATH,
 		// and the URL path carries the core subdirectory.
 		$_SERVER['SCRIPT_FILENAME'] = '/srv/www/site/web/index.php';
-		$_SERVER['REQUEST_URI']     = '/wp/wp-json/md3-wp-mcp/mcp';
+		$_SERVER['REQUEST_URI']     = '/wp/wp-json/md3-ai-mcp/mcp';
 
-		foreach ( [ '/md3-wp-mcp/mcp', '/md3-wp-mcp/mcp/' ] as $route ) {
+		foreach ( [ '/md3-ai-mcp/mcp', '/md3-ai-mcp/mcp/' ] as $route ) {
 			Request_Context::clear();
 			$GLOBALS['wp']->query_vars = [ 'rest_route' => $route ];
 			$this->assertSame( Settings::mcp_user_id(), Bearer_Guard::determine_current_user( false ), $route );
@@ -113,7 +116,7 @@ class Test_Bearer_Guard extends Test_Case {
 
 		// WP::parse_request() resolves the route, then
 		// WP_REST_Server::serve_request() clears the cached "nobody".
-		$GLOBALS['wp']->query_vars = [ 'rest_route' => '/md3-wp-mcp/mcp' ];
+		$GLOBALS['wp']->query_vars = [ 'rest_route' => '/md3-ai-mcp/mcp' ];
 		$GLOBALS['current_user']   = null;
 		$this->assertSame( Settings::mcp_user_id(), get_current_user_id() );
 		$this->assertNotNull( Request_Context::get() );
@@ -124,7 +127,7 @@ class Test_Bearer_Guard extends Test_Case {
 		// (rest_do_request, `_embed`…): the route check refuses it.
 		$tokens                        = $this->issue_token( [ 'content:read', 'content:write', 'content:publish' ] );
 		$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $tokens['access_token'];
-		$GLOBALS['wp']->query_vars     = [ 'rest_route' => '/md3-wp-mcp/mcp' ];
+		$GLOBALS['wp']->query_vars     = [ 'rest_route' => '/md3-ai-mcp/mcp' ];
 		$GLOBALS['current_user']       = null;
 		$this->assertSame( Settings::mcp_user_id(), get_current_user_id() );
 
@@ -146,7 +149,7 @@ class Test_Bearer_Guard extends Test_Case {
 	public function test_scope_denial_never_rewrites_an_unrelated_status() {
 		$this->as_mcp_user( [ 'content:read' ] );
 		Request_Context::deny_scope( 'content:publish' );
-		$request = new WP_REST_Request( 'POST', '/md3-wp-mcp/mcp' );
+		$request = new WP_REST_Request( 'POST', '/md3-ai-mcp/mcp' );
 
 		$server_error = Bearer_Guard::after_callbacks( new WP_REST_Response( null, 500 ), [], $request );
 		$this->assertSame( 500, $server_error->get_status() );
@@ -198,7 +201,7 @@ class Test_Bearer_Guard extends Test_Case {
 
 	public function test_plain_permalinks_use_the_rest_route_parameter() {
 		$this->set_permalink_structure( '' );
-		$this->assertStringContainsString( '?rest_route=/md3-wp-mcp/mcp', OAuth::resource_url() );
+		$this->assertStringContainsString( '?rest_route=/md3-ai-mcp/mcp', OAuth::resource_url() );
 
 		$tokens                        = $this->issue_token();
 		$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $tokens['access_token'];
@@ -226,12 +229,12 @@ class Test_Bearer_Guard extends Test_Case {
 
 		$list = $this->mcp_request( 'tools/list', [], $session );
 		$this->assertSame( 200, $list->get_status() );
-		$this->assertContains( McpNameSanitizer::sanitize_name( 'md3-wp-mcp/create-content' ), wp_list_pluck( $list->get_data()['result']['tools'], 'name' ) );
+		$this->assertContains( McpNameSanitizer::sanitize_name( 'md3-ai-mcp/create-content' ), wp_list_pluck( $list->get_data()['result']['tools'], 'name' ) );
 
 		$call = $this->mcp_request(
 			'tools/call',
 			[
-				'name'      => McpNameSanitizer::sanitize_name( 'md3-wp-mcp/create-content' ),
+				'name'      => McpNameSanitizer::sanitize_name( 'md3-ai-mcp/create-content' ),
 				'arguments' => [ 'title' => 'Bearer end to end', 'content' => '<p>Hello</p>' ],
 			],
 			$session
@@ -285,8 +288,8 @@ class Test_Bearer_Guard extends Test_Case {
 		$this->assertSame( 401, $response->get_status() );
 		$this->assertSame( 'md3_mcp_unauthorized', $response->get_data()['code'] );
 		$header = $response->get_headers()['WWW-Authenticate'] ?? '';
-		$this->assertSame( 'Bearer resource_metadata="' . home_url( '/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp' ) . '"', $header );
-		$this->assertSame( Discovery::protected_resource_url(), home_url( '/.well-known/oauth-protected-resource/wp-json/md3-wp-mcp/mcp' ) );
+		$this->assertSame( 'Bearer resource_metadata="' . home_url( '/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp' ) . '"', $header );
+		$this->assertSame( Discovery::protected_resource_url(), home_url( '/.well-known/oauth-protected-resource/wp-json/md3-ai-mcp/mcp' ) );
 	}
 
 	public function test_expired_and_revoked_tokens_return_invalid_token() {
@@ -317,8 +320,30 @@ class Test_Bearer_Guard extends Test_Case {
 		update_option( Settings::OPT_SECURITY, $security );
 	}
 
+	public function test_token_for_the_old_endpoint_is_refused() {
+		// Before MD3-56 the endpoint was md3-wp-mcp/mcp: those tokens never work on the new one.
+		$this->assert_invalid_token( $this->mint( [ 'aud' => rest_url( ltrim( self::OLD_MCP_ROUTE, '/' ) ) ] ), 'old endpoint audience' );
+	}
+
+	public function test_old_endpoint_is_not_served_even_with_a_valid_token() {
+		$tokens                        = $this->issue_token();
+		$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $tokens['access_token'];
+
+		// Through serve(), so the bearer guard sees the token like a real request.
+		$request = new WP_REST_Request( 'POST', self::OLD_MCP_ROUTE );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_header( 'Accept', 'application/json, text/event-stream' );
+		$request->set_body( wp_json_encode( [ 'jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => $this->initialize_params() ] ) );
+		$response = $this->serve( $request );
+
+		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'rest_no_route', $response->get_data()['code'] );
+		$this->assertSame( 0, get_current_user_id() );
+		$this->assertNull( Request_Context::get() );
+	}
+
 	public function test_wrong_audience_returns_invalid_token() {
-		$this->assert_invalid_token( $this->mint( [ 'aud' => 'https://elsewhere.example/wp-json/md3-wp-mcp/mcp' ] ), 'wrong audience' );
+		$this->assert_invalid_token( $this->mint( [ 'aud' => 'https://elsewhere.example/wp-json/md3-ai-mcp/mcp' ] ), 'wrong audience' );
 	}
 
 	public function test_malformed_and_foreign_tokens_return_invalid_token() {
@@ -353,7 +378,7 @@ class Test_Bearer_Guard extends Test_Case {
 		$written = (string) file_get_contents( $log );
 		unlink( $log );
 
-		$this->assertStringContainsString( 'MD3 WP MCP: access token validation failed: RuntimeException: ', $written );
+		$this->assertStringContainsString( 'MD3 AI MCP: access token validation failed: RuntimeException: ', $written );
 		$this->assertStringNotContainsString( $tokens['access_token'], $written );
 	}
 
@@ -464,7 +489,7 @@ class Test_Bearer_Guard extends Test_Case {
 		$response = $this->mcp_request(
 			'tools/call',
 			[
-				'name'      => McpNameSanitizer::sanitize_name( 'md3-wp-mcp/publish-content' ),
+				'name'      => McpNameSanitizer::sanitize_name( 'md3-ai-mcp/publish-content' ),
 				'arguments' => [ 'id' => $id ],
 			],
 			$session
@@ -490,8 +515,8 @@ class Test_Bearer_Guard extends Test_Case {
 		$session = (string) $this->mcp_request( 'initialize', $this->initialize_params() )->get_headers()['Mcp-Session-Id'];
 
 		$calls = [
-			'md3-wp-mcp/update-content'     => [ 'id' => $id, 'title' => 'Changed' ],
-			'md3-wp-mcp/set-featured-image' => [ 'id' => $id, 'media_id' => 999999 ],
+			'md3-ai-mcp/update-content'     => [ 'id' => $id, 'title' => 'Changed' ],
+			'md3-ai-mcp/set-featured-image' => [ 'id' => $id, 'media_id' => 999999 ],
 		];
 		foreach ( $calls as $tool => $arguments ) {
 			$response = $this->mcp_request( 'tools/call', [ 'name' => McpNameSanitizer::sanitize_name( $tool ), 'arguments' => $arguments ], $session );
@@ -511,7 +536,7 @@ class Test_Bearer_Guard extends Test_Case {
 		$response = $this->mcp_request(
 			'tools/call',
 			[
-				'name'      => McpNameSanitizer::sanitize_name( 'md3-wp-mcp/list-post-types' ),
+				'name'      => McpNameSanitizer::sanitize_name( 'md3-ai-mcp/list-post-types' ),
 				'arguments' => new stdClass(),
 			],
 			(string) $init->get_headers()['Mcp-Session-Id']
@@ -558,7 +583,7 @@ class Test_Bearer_Guard extends Test_Case {
 	 * @param array<string,mixed> $params Method params.
 	 */
 	private function mcp_request( string $method, array $params, string $session = '' ): WP_REST_Response {
-		$request = new WP_REST_Request( 'POST', '/md3-wp-mcp/mcp' );
+		$request = new WP_REST_Request( 'POST', '/md3-ai-mcp/mcp' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_header( 'Accept', 'application/json, text/event-stream' );
 		if ( '' !== $session ) {
@@ -600,7 +625,7 @@ class Test_Bearer_Guard extends Test_Case {
 
 		if ( isset( $overrides['aud'] ) ) {
 			$aud    = $overrides['aud'];
-			$filter = static fn ( $url ) => str_contains( $url, 'md3-wp-mcp/mcp' ) ? $aud : $url;
+			$filter = static fn ( $url ) => str_contains( $url, 'md3-ai-mcp/mcp' ) ? $aud : $url;
 			add_filter( 'rest_url', $filter );
 			$jwt = $token->toString();
 			remove_filter( 'rest_url', $filter );

@@ -9,11 +9,11 @@ use MD3\WPMCP\Settings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Settings > MD3 WP MCP: the five tabs and their admin-post handlers (design §6).
+ * Settings > MD3 AI MCP: the five tabs and their admin-post handlers (design §6).
  */
 final class Settings_Page {
 
-	const SLUG        = 'md3-wp-mcp';
+	const SLUG        = 'md3-ai-mcp';
 	const LOG_PER_PAGE = 50;
 
 	/** Action name => handler method. Each action has its own nonce, named after the action. */
@@ -35,8 +35,8 @@ final class Settings_Page {
 
 	public static function add_menu(): void {
 		add_options_page(
-			'MD3 WP MCP',
-			'MD3 WP MCP',
+			'MD3 AI MCP',
+			'MD3 AI MCP',
 			'manage_options',
 			self::SLUG,
 			static fn () => self::render_page( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'content' ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab choice.
@@ -48,11 +48,11 @@ final class Settings_Page {
 	 */
 	public static function tabs(): array {
 		return [
-			'content'     => __( 'Content', 'md3-wp-mcp' ),
-			'security'    => __( 'Security', 'md3-wp-mcp' ),
-			'connections' => __( 'Connections', 'md3-wp-mcp' ),
-			'log'         => __( 'Log', 'md3-wp-mcp' ),
-			'connect'     => __( 'Connect', 'md3-wp-mcp' ),
+			'content'     => __( 'Content', 'md3-ai-mcp' ),
+			'security'    => __( 'Security', 'md3-ai-mcp' ),
+			'connections' => __( 'Connections', 'md3-ai-mcp' ),
+			'log'         => __( 'Log', 'md3-ai-mcp' ),
+			'connect'     => __( 'Connect', 'md3-ai-mcp' ),
 		];
 	}
 
@@ -62,11 +62,11 @@ final class Settings_Page {
 	public static function dispatch( string $action ): void {
 		$method = self::ACTIONS[ $action ] ?? null;
 		if ( null === $method ) {
-			wp_die( esc_html__( 'Unknown action.', 'md3-wp-mcp' ), '', [ 'response' => 400 ] );
+			wp_die( esc_html__( 'Unknown action.', 'md3-ai-mcp' ), '', [ 'response' => 400 ] );
 		}
 
 		if ( ! self::may_run( $action ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-wp-mcp' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-ai-mcp' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( $action );
 
@@ -173,14 +173,14 @@ final class Settings_Page {
 	 */
 	public static function notice_messages(): array {
 		return [
-			'saved'          => __( 'Settings saved.', 'md3-wp-mcp' ),
-			'saved_dcr'      => __( 'Settings saved. If you serve the discovery files from disk, run the checks and download them again.', 'md3-wp-mcp' ),
-			'revoked'        => __( 'Connection revoked.', 'md3-wp-mcp' ),
-			'not_revoked'    => __( 'No active connection matched, so nothing was revoked.', 'md3-wp-mcp' ),
-			'revoked_all'    => __( 'All connections revoked.', 'md3-wp-mcp' ),
-			'rotated'        => __( 'Keys rotated. Every client has to connect again.', 'md3-wp-mcp' ),
-			'rotated_pinned' => __( 'Keys are set in wp-config.php and were not changed; every connection was revoked.', 'md3-wp-mcp' ),
-			'diagnostics'    => __( 'Checks finished.', 'md3-wp-mcp' ),
+			'saved'          => __( 'Settings saved.', 'md3-ai-mcp' ),
+			'saved_dcr'      => __( 'Settings saved. If you serve the discovery files from disk, run the checks and download them again.', 'md3-ai-mcp' ),
+			'revoked'        => __( 'Connection revoked.', 'md3-ai-mcp' ),
+			'not_revoked'    => __( 'No active connection matched, so nothing was revoked.', 'md3-ai-mcp' ),
+			'revoked_all'    => __( 'All connections revoked.', 'md3-ai-mcp' ),
+			'rotated'        => __( 'Keys rotated. Every client has to connect again.', 'md3-ai-mcp' ),
+			'rotated_pinned' => __( 'Keys are set in wp-config.php and were not changed; every connection was revoked.', 'md3-ai-mcp' ),
+			'diagnostics'    => __( 'Checks finished.', 'md3-ai-mcp' ),
 		];
 	}
 
@@ -189,14 +189,14 @@ final class Settings_Page {
 	 */
 	public static function format_time( ?string $utc ): string {
 		if ( null === $utc || '' === $utc || str_starts_with( $utc, '0000' ) ) {
-			return __( 'Never', 'md3-wp-mcp' );
+			return __( 'Never', 'md3-ai-mcp' );
 		}
 		return get_date_from_gmt( $utc, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
 	}
 
 	public static function render_page( string $tab ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-wp-mcp' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'md3-ai-mcp' ), '', [ 'response' => 403 ] );
 		}
 
 		$tabs = self::tabs();
@@ -207,7 +207,7 @@ final class Settings_Page {
 		$notice   = isset( $_GET['md3_notice'] ) ? sanitize_key( wp_unslash( $_GET['md3_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$messages = self::notice_messages();
 
-		echo '<div class="wrap"><h1>MD3 WP MCP</h1>';
+		echo '<div class="wrap"><h1>MD3 AI MCP</h1>';
 
 		if ( isset( $messages[ $notice ] ) ) {
 			$class = in_array( $notice, [ 'not_revoked', 'saved_dcr' ], true ) ? 'notice-warning' : 'notice-success';
@@ -219,8 +219,8 @@ final class Settings_Page {
 				wp_kses(
 					sprintf(
 						/* translators: %s: link to the Security tab. */
-						__( 'The MCP user is not set, so no AI client can connect. Choose one on the %s tab.', 'md3-wp-mcp' ),
-						'<a href="' . esc_url( self::tab_url( 'security' ) ) . '">' . esc_html__( 'Security', 'md3-wp-mcp' ) . '</a>'
+						__( 'The MCP user is not set, so no AI client can connect. Choose one on the %s tab.', 'md3-ai-mcp' ),
+						'<a href="' . esc_url( self::tab_url( 'security' ) ) . '">' . esc_html__( 'Security', 'md3-ai-mcp' ) . '</a>'
 					),
 					[ 'a' => [ 'href' => [] ] ]
 				)

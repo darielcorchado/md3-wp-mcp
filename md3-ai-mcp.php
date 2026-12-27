@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       MD3 WP MCP
+ * Plugin Name:       MD3 AI MCP
  * Plugin URI:        https://www.md3digitalsolutions.com
  * Description:       A content-only MCP server for WordPress with its own OAuth 2.1 server, so AI assistants can read, draft and publish posts and pages without ever touching code, users or settings.
  * Version:           0.3.1
@@ -9,7 +9,7 @@
  * Author:            Dariel Corchado
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       md3-wp-mcp
+ * Text Domain:       md3-ai-mcp
  *
  * @package MD3_WP_MCP
  */
@@ -48,7 +48,7 @@ function md3_wp_mcp_load() {
 		add_action(
 			'admin_notices',
 			static function () {
-				echo '<div class="notice notice-error"><p>' . esc_html__( 'MD3 WP MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the Abilities API), or the plugin\'s vendor folder is missing: install the release build. The plugin is inactive until the requirements are met.', 'md3-wp-mcp' ) . '</p></div>';
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'MD3 AI MCP requires PHP 8.2 or newer and WordPress 6.9 or newer (the Abilities API), or the plugin\'s vendor folder is missing: install the release build. The plugin is inactive until the requirements are met.', 'md3-ai-mcp' ) . '</p></div>';
 			}
 		);
 		return;
@@ -62,7 +62,7 @@ add_action( 'plugins_loaded', 'md3_wp_mcp_load' );
  * Loads the plugin's translations from the languages folder.
  */
 function md3_wp_mcp_load_textdomain() {
-	load_plugin_textdomain( 'md3-wp-mcp', false, dirname( plugin_basename( MD3_WP_MCP_FILE ) ) . '/languages' );
+	load_plugin_textdomain( 'md3-ai-mcp', false, dirname( plugin_basename( MD3_WP_MCP_FILE ) ) . '/languages' );
 }
 add_action( 'init', 'md3_wp_mcp_load_textdomain' );
 

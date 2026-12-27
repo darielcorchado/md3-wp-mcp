@@ -14,11 +14,11 @@ final class List_Content extends Ability {
 	}
 
 	public function label(): string {
-		return __( 'List content', 'md3-wp-mcp' );
+		return __( 'List content', 'md3-ai-mcp' );
 	}
 
 	public function description(): string {
-		return __( 'Lists posts, pages and other enabled content, including drafts, with filters and pagination.', 'md3-wp-mcp' );
+		return __( 'Lists posts, pages and other enabled content, including drafts, with filters and pagination.', 'md3-ai-mcp' );
 	}
 
 	public function input_schema(): array {
@@ -59,7 +59,7 @@ final class List_Content extends Ability {
 	public function execute( array $input ): array|\WP_Error {
 		$type = (string) ( $input['type'] ?? 'post' );
 		if ( ! Settings::is_allowed_post_type( $type ) ) {
-			return new \WP_Error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-wp-mcp' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'md3_mcp_type_not_allowed', __( 'This content type is not enabled for MCP.', 'md3-ai-mcp' ), [ 'status' => 403 ] );
 		}
 
 		$status   = (string) ( $input['status'] ?? 'any' );
@@ -90,12 +90,12 @@ final class List_Content extends Ability {
 		}
 
 		if ( ! empty( $input['term_id'] ) && empty( $input['taxonomy'] ) ) {
-			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Pass a taxonomy of an enabled content type together with term_id.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Pass a taxonomy of an enabled content type together with term_id.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 		}
 		if ( ! empty( $input['taxonomy'] ) ) {
 			$taxonomy = (string) $input['taxonomy'];
 			if ( ! in_array( $taxonomy, Content_Formatter::allowed_taxonomies(), true ) || empty( $input['term_id'] ) ) {
-				return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Pass a taxonomy of an enabled content type together with term_id.', 'md3-wp-mcp' ), [ 'status' => 400 ] );
+				return new \WP_Error( 'md3_mcp_invalid_taxonomy', __( 'Pass a taxonomy of an enabled content type together with term_id.', 'md3-ai-mcp' ), [ 'status' => 400 ] );
 			}
 			$args['tax_query'] = [
 				[

@@ -9,13 +9,13 @@ defined( 'ABSPATH' ) || exit;
 final class OAuth {
 
 	/** REST namespace of the registration, token and revocation endpoints. */
-	const REST_NAMESPACE = 'md3-wp-mcp/v1';
+	const REST_NAMESPACE = 'md3-ai-mcp/v1';
 
 	/**
 	 * The protected resource (the MCP endpoint); every access token's audience.
 	 */
 	public static function resource_url(): string {
-		return rest_url( 'md3-wp-mcp/mcp' );
+		return rest_url( 'md3-ai-mcp/mcp' );
 	}
 
 	/**
@@ -119,7 +119,7 @@ final class OAuth {
 	 * A 429 for a rate-limited OAuth endpoint.
 	 */
 	public static function rate_limited( int $retry_after ): \WP_REST_Response {
-		$response = self::error( 'md3_mcp_rate_limited', __( 'Too many requests. Try again shortly.', 'md3-wp-mcp' ), 429 );
+		$response = self::error( 'md3_mcp_rate_limited', __( 'Too many requests. Try again shortly.', 'md3-ai-mcp' ), 429 );
 		$response->header( 'Retry-After', (string) $retry_after );
 		return $response;
 	}

@@ -123,7 +123,7 @@ final class Bearer_Guard {
 		if ( self::$invalid_token ) {
 			return is_wp_error( $result ) ? $result : new \WP_Error(
 				'md3_mcp_invalid_token',
-				__( 'The access token is invalid, expired or revoked.', 'md3-wp-mcp' ),
+				__( 'The access token is invalid, expired or revoked.', 'md3-ai-mcp' ),
 				[ 'status' => 401 ]
 			);
 		}
@@ -148,7 +148,7 @@ final class Bearer_Guard {
 		if ( null !== Request_Context::get() && ! self::is_mcp_route( $request->get_route() ) ) {
 			return new \WP_Error(
 				'md3_mcp_route_forbidden',
-				__( 'This access token can only be used on the MCP endpoint.', 'md3-wp-mcp' ),
+				__( 'This access token can only be used on the MCP endpoint.', 'md3-ai-mcp' ),
 				[ 'status' => 403 ]
 			);
 		}
@@ -223,7 +223,7 @@ final class Bearer_Guard {
 			return null;
 		} catch ( \Throwable $e ) {
 			// A key or database fault: make it visible, never with the token.
-			error_log( 'MD3 WP MCP: access token validation failed: ' . get_class( $e ) . ': ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'MD3 AI MCP: access token validation failed: ' . get_class( $e ) . ': ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			return null;
 		}
 

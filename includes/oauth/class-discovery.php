@@ -26,7 +26,7 @@ final class Discovery {
 			'authorization_servers'    => [ OAuth::issuer() ],
 			'scopes_supported'         => Scopes::all(),
 			'bearer_methods_supported' => [ 'header' ],
-			'resource_name'            => 'MD3 WP MCP',
+			'resource_name'            => 'MD3 AI MCP',
 		];
 	}
 

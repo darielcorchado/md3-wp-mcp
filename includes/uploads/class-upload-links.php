@@ -69,7 +69,7 @@ final class Upload_Links {
 			[ '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s' ]
 		);
 		if ( 1 !== $stored ) {
-			return new \WP_Error( 'md3_mcp_upload_link_failed', __( 'The upload link could not be created. Try again.', 'md3-wp-mcp' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'md3_mcp_upload_link_failed', __( 'The upload link could not be created. Try again.', 'md3-ai-mcp' ), [ 'status' => 500 ] );
 		}
 
 		return [

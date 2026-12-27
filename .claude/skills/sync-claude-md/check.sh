@@ -27,12 +27,12 @@ fi
 echo
 
 # --- Filters and actions the plugin defines -------------------------------
-for hook in $(grep -rhoE "(apply_filters|do_action)\(\s*'md3_[a-z0-9_]+'" includes md3-wp-mcp.php | grep -oE "md3_[a-z0-9_]+" | sort -u); do
+for hook in $(grep -rhoE "(apply_filters|do_action)\(\s*'md3_[a-z0-9_]+'" includes md3-ai-mcp.php | grep -oE "md3_[a-z0-9_]+" | sort -u); do
 	mentions CLAUDE.md "$hook" || drift "hook '$hook' is not in CLAUDE.md Conventions"
 done
 for hook in $(grep -oE "md3_[a-z0-9_]+" CLAUDE.md | sort -u); do
 	case "$hook" in md3_mcp_|md3_wp_mcp_) continue ;; esac
-	grep -rqE "'$hook'" includes md3-wp-mcp.php uninstall.php || drift "CLAUDE.md names '$hook', which the code no longer uses"
+	grep -rqE "'$hook'" includes md3-ai-mcp.php uninstall.php || drift "CLAUDE.md names '$hook', which the code no longer uses"
 done
 
 # --- Tables ----------------------------------------------------------------
@@ -85,8 +85,8 @@ for file in tests/integration/test-*.php; do
 done
 
 # --- Version in both places -------------------------------------------------
-header="$(sed -nE 's/^ \* Version: +([0-9.]+).*/\1/p' md3-wp-mcp.php)"
-const="$(sed -nE "s/.*MD3_WP_MCP_VERSION', '([0-9.]+)'.*/\1/p" md3-wp-mcp.php)"
+header="$(sed -nE 's/^ \* Version: +([0-9.]+).*/\1/p' md3-ai-mcp.php)"
+const="$(sed -nE "s/.*MD3_WP_MCP_VERSION', '([0-9.]+)'.*/\1/p" md3-ai-mcp.php)"
 [ "$header" = "$const" ] || drift "Version header ($header) and MD3_WP_MCP_VERSION ($const) differ"
 
 [ "$DRIFT" -eq 0 ] && echo "CHECK: no mechanical drift found."

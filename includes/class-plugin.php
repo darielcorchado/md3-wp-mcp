@@ -11,6 +11,12 @@ final class Plugin {
 	const CLEANUP_HOOK = 'md3_wp_mcp_cleanup';
 
 	/**
+	 * The plugin before it was renamed (MD3-56). Its uninstall.php drops the
+	 * tables and keys this plugin still uses.
+	 */
+	const OLD_COPY = 'md3-wp-mcp/md3-wp-mcp.php';
+
+	/**
 	 * Runs on plugins_loaded once requirements are met.
 	 */
 	public static function boot(): void {
@@ -29,6 +35,7 @@ final class Plugin {
 		Cleanup::register();
 		// Activation hooks don't run on every update path (sync, manual copy).
 		add_action( 'admin_init', [ self::class, 'schedule_cleanup' ] );
+		add_action( 'pre_uninstall_plugin', [ self::class, 'refuse_old_copy_uninstall' ] );
 		Admin\Diagnostics::register();
 		if ( is_admin() ) {
 			Admin\Settings_Page::register();
@@ -47,6 +54,29 @@ final class Plugin {
 
 		OAuth\Authorize::add_rewrite_rule();
 		flush_rewrite_rules();
+	}
+
+	/**
+	 * `pre_uninstall_plugin`: refuses to uninstall the old copy (MD3 WP MCP)
+	 * while this plugin runs. Deleting it from the Plugins screen or with
+	 * WP-CLI would run its uninstall.php, which drops this plugin's tables and
+	 * OAuth keys. Its folder must be removed by hand instead.
+	 *
+	 * @param string $plugin Plugin file, relative to the plugins folder.
+	 */
+	public static function refuse_old_copy_uninstall( $plugin ): void {
+		if ( self::OLD_COPY !== $plugin ) {
+			return;
+		}
+
+		wp_die(
+			esc_html__( 'MD3 WP MCP is the previous version of MD3 AI MCP. Deleting it here would run its uninstall, which removes the connections, keys and settings MD3 AI MCP uses. Remove its folder, wp-content/plugins/md3-wp-mcp/, with Git, SFTP or your host\'s file manager instead.', 'md3-ai-mcp' ),
+			esc_html__( 'MD3 AI MCP', 'md3-ai-mcp' ),
+			[
+				'response'  => 409,
+				'back_link' => true,
+			]
+		);
 	}
 
 	/**
